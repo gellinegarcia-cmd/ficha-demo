@@ -1,0 +1,2115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DEMO — Fichá</title><link rel="icon" type="image/png" href="favicon-32.png"><meta name="robots" content="noindex">
+
+<meta charset="utf-8">
+<style>
+  :root {
+    --fondo: #f3f5f8; --tarjeta: #fff; --texto: #1c2733; --suave: #5b6876; --borde: #d8dee6;
+    --primario: #121826; --primario-texto: #121826; --acento: #FFD23F; --acento-borde: #d9ab12;
+    --prevista: #dfe5ec; --confirmada: #bfe6c9; --cubierta: #d9c8f0; --reemplazo: #a9d4f5;
+    --anticipada: #a8e6dc; --vacaciones: #fbe0b5; --espera: #fdeb9c; --conflicto: #f6b3b0;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--fondo); color: var(--texto); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  header { background: #121826; color: #fff; padding: 8px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  header b { font-size: 17px; }
+  .marca-app { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .marca-app img { width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0; }
+  .marca-app span { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+  .marca-app small { font-size: 13px; color: #c9d1de; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .portada { text-align: center; margin: 8px 0 14px; }
+  .portada img { width: 72px; height: 72px; border-radius: 18px; }
+  .portada h1 { font-size: 30px; margin: 6px 0 0; letter-spacing: -0.5px; }
+  .portada .lema { font-weight: 600; margin: 2px 0 0; }
+  .portada .servicio { color: var(--suave); font-size: 13px; margin: 2px 0 0; }
+  a.chico-link { display: block; text-align: center; color: var(--suave); font-size: 14px; padding: 12px; }
+  button:focus-visible, a:focus-visible { outline: 3px solid #121826; outline-offset: 2px; }
+  header button { background: none; border: 1px solid #ffffff80; color: #fff; border-radius: 8px; padding: 6px 10px; font-size: 14px; cursor: pointer; }
+  main { max-width: 720px; margin: 0 auto; padding: 12px 16px 96px; }
+  main.ancho { max-width: 1200px; }
+  h2 { font-size: 20px; margin: 8px 0 12px; }
+  h3 { font-size: 16px; margin: 16px 0 8px; }
+  .tarjeta { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  .regla { background: #fff7d6; border: 1px solid #ecd98a; border-radius: 12px; padding: 10px 14px; font-size: 14px; margin-bottom: 12px; }
+  .destacado { font-size: 18px; font-weight: 600; }
+  .suave { color: var(--suave); font-size: 14px; }
+  .error { background: #fde4e3; border: 1px solid #efb0ad; color: #8c1d18; padding: 10px 14px; border-radius: 10px; margin-bottom: 12px; }
+  .ok { background: #e1f5e6; border: 1px solid #a8dbb5; color: #17602d; padding: 10px 14px; border-radius: 10px; margin-bottom: 12px; }
+  button.grande, a.grande { display: block; width: 100%; min-height: 52px; padding: 12px 14px; margin-bottom: 10px; font-size: 17px; font-weight: 600; border-radius: 12px; border: 1px solid var(--acento-borde); background: var(--acento); color: var(--primario-texto); cursor: pointer; text-align: center; text-decoration: none; }
+  button.sec, a.sec { background: #fff; color: var(--primario); border-color: var(--primario); }
+  button.peligro { background: #fff; color: #a3211c; border-color: #a3211c; }
+  button.chico { min-height: 40px; padding: 6px 12px; font-size: 14px; font-weight: 600; border-radius: 8px; border: 1px solid var(--primario); background: #fff; color: var(--primario); cursor: pointer; margin: 0 6px 6px 0; }
+  button:disabled { opacity: .55; cursor: wait; }
+  label { display: block; font-weight: 600; margin: 10px 0 4px; font-size: 15px; }
+  input, select { width: 100%; min-height: 48px; padding: 8px 10px; font-size: 17px; border: 1px solid #aeb8c4; border-radius: 10px; background: #fff; color: var(--texto); }
+  input[type=checkbox] { width: 22px; min-height: 22px; height: 22px; vertical-align: middle; }
+  nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--borde); display: flex; overflow-x: auto; z-index: 5; }
+  nav button { flex: 1 0 auto; min-width: 68px; min-height: 58px; background: none; border: none; font-size: 13px; color: var(--suave); padding: 6px 8px; cursor: pointer; }
+  nav button.activo { color: var(--primario); font-weight: 700; box-shadow: inset 0 3px 0 var(--primario); }
+  .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .cal .cab { text-align: center; font-size: 12px; color: var(--suave); padding: 2px 0; }
+  .dia { display: flex; flex-direction: column; justify-content: flex-start; min-height: 54px; background: #fff; border: 1px solid var(--borde); border-radius: 8px; padding: 3px; font-size: 13px; text-align: left; color: var(--texto); }
+  button.dia { cursor: pointer; }
+  .dia.nh .num { color: #b3261e; font-weight: 700; }
+  .dia.hoy { outline: 2px solid var(--primario); outline-offset: -1px; }
+  .dia.vac { background: var(--vacaciones); }
+  .ficha { display: block; border-radius: 5px; padding: 1px 3px; font-size: 12px; font-weight: 600; text-align: center; margin-top: 2px; }
+  .c-prevista { background: var(--prevista); } .c-contrato { background: #fff3c4; box-shadow: inset 0 0 0 1px #d9ab12; } .c-referencia { background: #fff; box-shadow: inset 0 0 0 1px #aeb8c4; color: var(--suave); font-weight: 400; }
+  #guardando { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 20; background: #121826; color: #fff; font-size: 13px; padding: 5px 12px; border-radius: 999px; box-shadow: 0 2px 8px #0004; pointer-events: none; }
+  #guardando::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #FFD23F; margin-right: 7px; vertical-align: 1px; animation: titila 1s infinite alternate; }
+  @keyframes titila { from { opacity: 1; } to { opacity: .25; } } .c-confirmada { background: var(--confirmada); } .c-cubierta { background: var(--cubierta); }
+  .c-reemplazo { background: var(--reemplazo); } .c-anticipada { background: var(--anticipada); } .c-espera { background: var(--espera); } .c-conflicto { background: var(--conflicto); } .c-vacaciones { background: var(--vacaciones); }
+  /* Guardia libre que puedo tomar: contorno amarillo con un latido suave (cada 1,5 s) */
+  .dia.libre { border-color: #FFD23F; box-shadow: 0 0 0 2px #FFD23F; animation: latido 1.5s ease-in-out infinite; }
+  .c-libre { background: #FFD23F; color: #121826; font-size: 10px; line-height: 1.15; }
+  @keyframes latido { 0%, 100% { box-shadow: 0 0 0 2px #FFD23F; } 50% { box-shadow: 0 0 0 5px rgba(255, 210, 63, .35); } }
+  .banner-libres { display: block; width: 100%; text-align: left; margin-bottom: 10px; padding: 12px 14px; border-radius: 12px; border: 2px solid #FFD23F; background: #FFF6CC; color: #121826; font-size: 16px; font-weight: 700; cursor: pointer; animation: latido 1.5s ease-in-out infinite; }
+  .banner-libres span { display: block; font-size: 13px; font-weight: 400; color: var(--suave); }
+  @media (prefers-reduced-motion: reduce) { .dia.libre, .banner-libres, #guardando::before { animation: none; } }
+  /* Mi mes simple: puntos en el calendario */
+  .puntos { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; margin-top: 6px; }
+  .punto { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
+  .p-fija { background: #2f6fde; } .p-reemplazo { background: #1f9d55; } .p-ausencia { background: #9aa4b1; }
+  .p-libre { background: #FFD23F; box-shadow: 0 0 0 2px rgba(255, 210, 63, .5); animation: latido 1.5s ease-in-out infinite; }
+  .p-libre.quieto { animation: none; }
+  .dia .num { text-align: center; }
+  .leyenda-mini { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; font-size: 12px; color: var(--suave); margin: 8px 0 14px; }
+  .leyenda-mini .punto { margin-right: 4px; vertical-align: -1px; }
+  .mesnav-i { position: relative; }
+  .mesnav-i .mesnav { padding-right: 0; }
+  button.info { position: absolute; right: 60px; top: 10px; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--borde); background: #fff; color: var(--suave); font: italic 700 14px Georgia, serif; cursor: pointer; }
+  .numeros { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .numeros .numero { text-align: left; cursor: pointer; font: inherit; color: var(--texto); }
+  .numero .n { font-size: 20px; font-weight: 700; }
+  button.linea { display: block; width: 100%; text-align: left; background: none; border: none; padding: 10px 2px; font-size: 16px; font-weight: 600; color: var(--primario); cursor: pointer; }
+  button.linea.libres { color: #8a6500; }
+  .hoy-tarjeta .fichada { color: #17602d; font-weight: 700; font-size: 17px; margin-top: 8px; }
+  .hoy-tarjeta button.grande { margin: 10px 0 0; }
+  @media (prefers-reduced-motion: reduce) { .p-libre { animation: none; } }
+  .leyenda { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; font-size: 12px; }
+  .leyenda span { border-radius: 5px; padding: 2px 6px; }
+  .mesnav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
+  .mesnav button { min-width: 48px; min-height: 44px; background: #fff; border: 1px solid var(--borde); border-radius: 10px; font-size: 18px; cursor: pointer; }
+  .mesnav b { font-size: 18px; text-align: center; }
+  .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { border-collapse: collapse; font-size: 13px; background: #fff; }
+  th, td { border: 1px solid #c9d1da; padding: 3px 5px; text-align: center; }
+  .grilla th:first-child, .grilla td:first-child { position: sticky; left: 0; background: #fff; text-align: left; white-space: nowrap; z-index: 1; }
+  .grilla th.nh { color: #b3261e; }
+  table.rrhh { font-family: Arial, sans-serif; white-space: nowrap; }
+  table.rrhh .t1 { background: #6D9EEB; font-weight: 700; font-size: 15px; text-align: left; }
+  table.rrhh .t2 { background: #9FC5E8; font-weight: 700; }
+  .fila { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #edf0f4; }
+  .fila:last-child { border-bottom: none; }
+  .cargando { text-align: center; color: var(--suave); padding: 32px 0; }
+  .marca { background: #fff0c2; border-radius: 6px; padding: 1px 6px; font-size: 12px; }
+  .opciones { display: flex; gap: 6px; }
+  .opciones button { flex: 1 1 0; min-height: 48px; padding: 6px; font-size: 15px; font-weight: 600; border-radius: 10px; border: 1px solid var(--primario); background: #fff; color: var(--primario); cursor: pointer; }
+  .opciones button[aria-pressed=true] { background: var(--acento); color: var(--primario); border-width: 2px; }
+  .opciones button:disabled { opacity: .45; cursor: not-allowed; }
+  #fijo { position: fixed; left: 0; right: 0; bottom: 58px; padding: 8px 16px; background: linear-gradient(transparent, var(--fondo) 30%); z-index: 4; }
+  #fijo button { display: block; width: 100%; max-width: 688px; margin: 0 auto; min-height: 52px; font-size: 17px; font-weight: 700; border-radius: 12px; border: 1px solid var(--acento-borde); background: var(--acento); color: var(--primario); cursor: pointer; box-shadow: 0 2px 6px #0003; }
+  main.confijo { padding-bottom: 170px; }
+  .progreso { margin: 4px 0 6px; }
+  .progreso .barra { height: 8px; background: #dfe5ec; border-radius: 4px; overflow: hidden; margin-top: 4px; }
+  .progreso .barra span { display: block; height: 100%; background: var(--primario); }
+  .opciones.dias { flex-wrap: wrap; }
+  .opciones.dias button { flex: 1 0 calc(25% - 6px); }
+  button.verde { background: #17602d; border-color: #17602d; color: #fff; }
+  .bloque { border-top: 1px solid #edf0f4; padding-top: 10px; margin-top: 10px; }
+  .pasos-ios { list-style: none; padding: 0; margin: 0; }
+  .pasos-ios li { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid #edf0f4; }
+  .pasos-ios li:last-child { border-bottom: none; }
+  #i-menu img, .pasos-ios img { width: 120px; height: 84px; flex-shrink: 0; border-radius: 10px; border: 1px solid var(--borde); background: #fff; }
+  /* Pantalla nueva: fondo claro, encabezado blanco y calendario chico con 5 colores */
+  body { background: #F9FAFB; }
+  header { background: #fff; color: #111827; border-bottom: 1px solid #E5E7EB; }
+  .marca-app small { color: #6B7280; }
+  .yo-caja { position: relative; display: flex; align-items: center; gap: 6px; }
+  header button.iniciales { width: 40px; height: 40px; border-radius: 50%; border: none; background: #111827; color: #FACC15; font-weight: 700; font-size: 15px; padding: 0; }
+  .menu-yo { position: absolute; right: 0; top: 46px; z-index: 30; background: #fff; border: 1px solid #E5E7EB; border-radius: 12px; box-shadow: 0 8px 24px #0002; padding: 10px; min-width: 190px; display: flex; flex-direction: column; gap: 8px; }
+  .menu-yo small { color: #6B7280; font-size: 13px; }
+  header .menu-yo button { color: #111827; border-color: #D1D5DB; }
+  .cal-tarjeta { background: #fff; border: 1px solid #E5E7EB; border-radius: 16px; padding: 12px; margin-bottom: 12px; }
+  .cal-tit { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .cal-mes { display: flex; align-items: center; gap: 2px; white-space: nowrap; }
+  .cal-mes b { font-size: 17px; }
+  .cal-mes .flecha { width: 30px; height: 34px; border: none; background: none; font-size: 22px; color: #6B7280; cursor: pointer; padding: 0; }
+  .cal-tit small { font-size: 12px; color: #6B7280; text-align: right; }
+  .cal2 { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+  .cal2 .cab { text-align: center; font-size: 12px; color: #6B7280; font-weight: 600; }
+  .d2 { aspect-ratio: 1; border-radius: 10px; border: none; background: #F3F4F6; color: #111827; font: 600 15px system-ui, -apple-system, sans-serif; display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; }
+  .d2.vacaciones { background: #DBEAFE; }
+  .d2.licencia { background: #EDE9FE; }
+  .d2.reemplazo { background: #FACC15; color: #111827; }
+  .d2.fija { background: #111827; color: #fff; }
+  .d2.cubrir { outline: 2px dashed #C2410C; outline-offset: -2px; }
+  .d2.hoy { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .leyenda2 { display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: center; font-size: 12px; color: #6B7280; margin-top: 10px; }
+  .leyenda2 span { display: inline-flex; align-items: center; gap: 4px; }
+  .leyenda2 .muestra { width: 12px; height: 12px; border-radius: 3px; display: inline-block; cursor: default; }
+  .leyenda2 .muestra.cubrir { background: #fff; outline-width: 1.5px; outline-offset: -1.5px; }
+  /* Charla: el calendario queda siempre arriba; el chat abajo; la barra de texto fija sobre la navegación */
+  main.concharla { padding-bottom: 150px; }
+  #cal-caja { position: sticky; top: 0; z-index: 3; background: #F9FAFB; padding-top: 4px; }
+  body.escribiendo #cal-caja .d2 { aspect-ratio: auto; height: 28px; font-size: 13px; border-radius: 7px; }
+  body.escribiendo #cal-caja .leyenda2 { display: none; }
+  body.escribiendo #cal-caja .cal-tarjeta { padding: 8px; }
+  body.escribiendo nav { display: none; }
+  body.escribiendo .barra-charla { bottom: 0; }
+  .charla { margin-top: 4px; text-align: left; }
+  #charla-botones { scroll-margin-bottom: 150px; min-height: 1px; }
+  .mensajes { display: flex; flex-direction: column; gap: 6px; }
+  .burbuja { text-align: left; max-width: 82%; padding: 8px 12px; border-radius: 16px; font-size: 15px; line-height: 1.35; }
+  .burbuja.ficha { align-self: flex-start; background: #fff; border: 1px solid #E5E7EB; color: #111827; border-bottom-left-radius: 4px; }
+  .burbuja.yo { align-self: flex-end; background: #111827; color: #fff; border-bottom-right-radius: 4px; }
+  .burbuja.pensando { color: #6B7280; letter-spacing: 2px; }
+  .sugerencias { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+  .sugerencia { min-height: 40px; padding: 6px 16px; border-radius: 999px; border: 1px solid #111827; background: #fff; color: #111827; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .sugerencia.confirmar { background: #FACC15; border-color: #E0B60F; width: 100%; min-height: 50px; font-size: 17px; }
+  .aviso-25 { display: flex; flex-direction: column; gap: 2px; background: #fff; border: 1px solid #E5E7EB; border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; font-size: 14px; box-shadow: 0 2px 8px #0000000d; }
+  .barra-charla { position: fixed; left: 0; right: 0; bottom: 58px; z-index: 6; display: flex; gap: 8px; align-items: center; padding: 8px 12px; background: #F9FAFB; border-top: 1px solid #E5E7EB; max-width: 720px; margin: 0 auto; }
+  .barra-charla input { flex: 1; min-height: 46px; border-radius: 999px; border: 1px solid #D1D5DB; padding: 8px 16px; font-size: 16px; }
+  .barra-charla .redondo { width: 46px; height: 46px; flex-shrink: 0; border-radius: 50%; border: none; background: #111827; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+  .barra-charla .redondo.escuchando { box-shadow: 0 0 0 4px #FACC1588; }
+  .aviso-ia { font-size: 13px; color: #6B7280; margin-top: 6px; }
+</style>
+</head>
+<body><div id="demo-cartel" style="background:#b45309;color:#fff;padding:8px 12px;font:600 14px/1.35 system-ui,Arial,sans-serif;text-align:center">
+  DEMO — datos de prueba
+  <div style="font-weight:400;font-size:12px;margin-top:2px">Todos los PIN: 1111 · Código del servicio para registrarse: DEMO24 · Código de jefe: JEFE24 · Jefe: JULIAN GIMENEZ (pestaña Mi servicio) · Calendario nuevo con 5 colores: entrá como JULIAN GIMENEZ (fijas, reemplazos, vacaciones, licencia y una guardia a cubrir) · NICOLAS QUIROGA: ausente · 4 guardias libres sin tomar (entrá como MARTIN SOSA) · Diciembre: entrá como LAURA BENITEZ, pasá a diciembre y tocá "Cargá tus guardias" (escribí "sin cupo" para probar el plan B) · PAULA RIOS: registro desde cero · SOFIA LUNA: solo reemplazos · Los avisos se ven acá arriba (simulados): no usa la planilla real ni manda mensajes</div>
+  <div style="margin-top:6px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap">
+    <button type="button" id="demo-recordatorio" style="font:inherit;font-size:12px;padding:5px 10px;border-radius:8px;border:1px solid #fff;background:transparent;color:#fff;cursor:pointer">Simular el aviso de las 8:00</button>
+    <button type="button" id="demo-mensajes" style="font:inherit;font-size:12px;padding:5px 10px;border-radius:8px;border:1px solid #fff;background:transparent;color:#fff;cursor:pointer">Avisos y mails enviados</button>
+    <button type="button" id="demo-reiniciar" style="font:inherit;font-size:12px;padding:5px 10px;border-radius:8px;border:1px solid #fff;background:transparent;color:#fff;cursor:pointer">Reiniciar demo</button>
+  </div>
+</div>
+<div id="demo-panel" hidden style="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.5);overflow:auto;padding:16px;box-sizing:border-box">
+  <div style="background:#fff;border-radius:12px;max-width:460px;margin:0 auto;padding:14px;font:14px/1.4 system-ui,Arial,sans-serif;color:#1a1a1a">
+    <div style="display:flex;justify-content:space-between;align-items:center"><b>Avisos y mails que mandaría la app</b>
+      <button type="button" id="demo-cerrar" style="font:inherit;padding:6px 12px;border-radius:8px;border:1px solid #ccc;background:#fff;cursor:pointer">Cerrar</button></div>
+    <div id="demo-lista" style="margin-top:10px"></div>
+  </div>
+</div>
+<script>
+(function () {
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  document.getElementById('demo-reiniciar').onclick = async () => {
+    (await window.demoServidor()).demoReiniciar();
+    try { Object.keys(localStorage).forEach((k) => { if (/guardia|ficha/i.test(k)) localStorage.removeItem(k); }); } catch (e) {}
+    try { sessionStorage.removeItem('guardias-demo-instalada'); sessionStorage.removeItem('ficha_navegador'); } catch (e) {}
+    location.href = location.pathname;
+  };
+  document.getElementById('demo-recordatorio').onclick = async () => {
+    const s = await window.demoServidor();
+    s.demoRecordatorio();
+    window.demoAvisosNuevos(s);
+  };
+  document.getElementById('demo-cerrar').onclick = () => { document.getElementById('demo-panel').hidden = true; };
+  document.getElementById('demo-mensajes').onclick = async () => {
+    const m = (await window.demoServidor()).demoMensajes();
+    const ps = m.push.slice().reverse().map((p) => '<div style="background:#eaf1fb;border-radius:10px;padding:8px 10px;margin:8px 0"><div style="font-size:12px;color:#555">Aviso push a ' + esc(p.a) + '</div><b>' +
+      esc(p.titulo) + '</b><br>' + esc(p.cuerpo) + (p.acciones.length ? '<div style="margin-top:6px;font-size:12px;color:#335">Botones: ' + p.acciones.map((a) => esc(a.titulo) + (a.firma ? ' (confirma sin abrir)' : ' (abre la app)')).join(' · ') + '</div>' : '') + '</div>').join('');
+    const ml = m.mails.slice().reverse().map((x) => '<div style="background:#f1f3f4;border-radius:10px;padding:8px 10px;margin:8px 0"><div style="font-size:12px;color:#555">Mail a ' + esc(x.a) + '</div><b>' + esc(x.asunto) + '</b><br>' + esc(x.cuerpo).replace(/\n/g, '<br>') + '</div>').join('');
+    document.getElementById('demo-lista').innerHTML = (ps + ml) || '<p>Todavía no se mandó ningún aviso.</p>';
+    document.getElementById('demo-panel').hidden = false;
+  };
+})();
+</script>
+<header id="cab" hidden><span class="marca-app"><img class="logo-app" alt=""><span><b>Fichá</b><small>Terapia Intensiva · UPA 5</small></span></span><span class="yo-caja"><button id="btn-jefe" hidden></button><button id="btn-yo" class="iniciales" aria-label="Mi cuenta" aria-expanded="false"></button><span id="menu-yo" class="menu-yo" hidden><small id="cab-nombre"></small><button id="btn-salir">Salir</button></span></span></header>
+<main id="app"><div class="cargando">Cargando…</div></main>
+<div id="fijo" hidden><button id="btn-cargar">+ Cargar guardia</button></div>
+<nav id="nav" hidden></nav>
+<div id="guardando" hidden role="status">Guardando…</div>
+<script>
+// DEMO: google.script.run llama al simulador que corre en un marco oculto (servidor.html).
+// Los avisos push se simulan: aparecen arriba de la pantalla como una notificación, con sus botones.
+window.GUARDIAS_CONFIG = { instalable: true }; // la demo también muestra la pantalla "Instalá Fichá"
+(function () {
+  const marco = document.createElement('iframe');
+  marco.src = 'servidor.html';
+  marco.title = 'simulador';
+  marco.style.display = 'none';
+  const listo = new Promise((res) => marco.addEventListener('load', () => res(marco.contentWindow)));
+  document.documentElement.appendChild(marco);
+  window.demoServidor = () => listo;
+  let vistos = 0;
+  listo.then((s) => { vistos = s.demoPush(0).length; });
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const lsLeer = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const ssLeer = (k) => { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
+  const quien = () => (lsLeer('guardias_upa_sesion') || '').split('.')[0];
+  window.GuardiasPush = {
+    demo: true,
+    soportado: () => true,
+    instalada: () => ssLeer('guardias-demo-instalada') === '1',
+    simularInstalacion: () => { try { sessionStorage.setItem('guardias-demo-instalada', '1'); } catch (e) {} },
+    async activar() {
+      let t = lsLeer('guardias-demo-celular');
+      if (!t) { t = 'demo-este-celular-' + Math.random().toString(36).slice(2) + 'x'.repeat(12); try { localStorage.setItem('guardias-demo-celular', t); } catch (e) {} }
+      return { token: t, plataforma: ios ? 'ios' : /Android/.test(navigator.userAgent) ? 'android' : 'otro' };
+    }
+  };
+  // Notificación simulada (como la de Android: en iPhone no se ven los botones, tocar abre la app).
+  window.demoNotificar = function (p, s) {
+    let caja = document.getElementById('demo-noti');
+    if (!caja) {
+      caja = document.createElement('div');
+      caja.id = 'demo-noti';
+      caja.style.cssText = 'position:fixed;top:8px;left:8px;right:8px;max-width:460px;margin:0 auto;z-index:9998;display:flex;flex-direction:column;gap:6px';
+      document.body.appendChild(caja);
+    }
+    const n = document.createElement('div');
+    n.className = 'demo-noti';
+    n.style.cssText = 'background:#fff;border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:10px 12px;font:14px/1.35 system-ui,Arial,sans-serif;color:#1c2733;cursor:pointer';
+    const cab = document.createElement('div');
+    cab.style.cssText = 'font-size:12px;color:#5b6876;margin-bottom:2px';
+    cab.textContent = '🔔 Fichá · ahora · (aviso simulado)';
+    const t = document.createElement('b'); t.textContent = p.titulo;
+    const c = document.createElement('div'); c.textContent = p.cuerpo;
+    n.append(cab, t, c);
+    const cerrar = () => n.remove();
+    n.onclick = () => { cerrar(); location.href = p.url; };
+    if (p.acciones.length) {
+      const fila = document.createElement('div');
+      fila.style.cssText = 'display:flex;gap:16px;margin-top:8px';
+      p.acciones.forEach((a) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'demo-noti-accion';
+        b.textContent = a.titulo;
+        b.style.cssText = 'font:600 14px system-ui,Arial,sans-serif;color:#121826;background:none;border:none;padding:6px 0;cursor:pointer';
+        b.onclick = (ev) => {
+          ev.stopPropagation();
+          cerrar();
+          if (!a.firma) { location.href = a.url; return; }
+          const r = s.demoAccion(a.firma);
+          window.demoNotificar({ titulo: 'Fichá', cuerpo: r.ok ? r.texto : r.error, url: p.url, acciones: [] }, s);
+          if (typeof window.sincronizar === 'function') window.sincronizar();
+        };
+        fila.appendChild(b);
+      });
+      n.appendChild(fila);
+    }
+    caja.appendChild(n);
+    setTimeout(cerrar, 15000);
+  };
+  window.demoAvisosNuevos = function (s) {
+    const nuevos = s.demoPush(vistos);
+    vistos += nuevos.length;
+    nuevos.filter((p) => p.medico_id && p.medico_id === quien()).forEach((p) => window.demoNotificar(p, s));
+  };
+  window.google = { script: { get run() {
+    const crear = (ok, mal) => new Proxy({}, { get(_, k) {
+      if (k === 'withSuccessHandler') return (f) => crear(f, mal);
+      if (k === 'withFailureHandler') return (f) => crear(ok, f);
+      return (...args) => listo
+        .then((s) => new Promise((r) => setTimeout(r, 80)).then(() => { const d = s.demoLlamar(k, args); setTimeout(() => window.demoAvisosNuevos(s), 0); return d; }))
+        .then((d) => ok && ok(d))
+        .catch((e) => mal && mal({ message: e && e.message ? e.message : String(e) }));
+    } });
+    return crear();
+  } } };
+})();
+</script><script>
+const INICIO = (function () {
+  const p = new URLSearchParams(location.search);
+  return { v: /^[a-z]{1,20}$/.test(p.get('v') || '') ? p.get('v') : '', g: /^\d{1,9}$/.test(p.get('g') || '') ? p.get('g') : '' };
+})();
+const CLAVE = 'guardias_upa_sesion';
+const LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAFfElEQVR4nOybf0gbZxjHv3dqGjVqq+2yDmxXKBlsNVuhjpZRW7uum13HpFjIVqFjRQaO6WhHRzfYH7J1IFWM0FKnKyukQzZXHBt1TGe7yuhwY8zolPqfFNyCxhkT80tz1/eSVO8u5tddrmjOD6jne2/e5Pne877v87z6ZCIB2OGDB8GyFWCxDxSeIk1byBeF1QVLvqbI93vkk90FRfVQJbdvx3tRTCPY4bK3wVLvk8sSrE2GQbEtVMmdq9E6rCgA+3f5M6CZVnJ5COlBPxi6jnru1j/iGxECsNb9rwN0J7nUIr3wAoyJMg58z28UCBA2vhtpDVPJF2FJgLDb/4n0e/JivGQ67Hk4Heil5tCcT3fjObRhW4MEBQiu9umz4CXCobDNYQ8IbXXqImwzFQ5ybkGNUFR5ZjDCUyvEdjoY3qoVYntmOLZXJ8T2TIQSG7WyhRMgNVldgMX4X25YfvCia2QBNhcbatfQ0O/Q4OSRXFS/rMF2TRJjevy41ObBeLT7hhyYj2ZBBhTFWg+wkIljZB7vfDqH3pl4PWm8VLMJbSc0KEB8Bi/bUNHNRO9wuBD2cxsgBxoyGb85g91nEjGeg0Fvux27G31wxOt634X6WManCHkCjMzhlZYoxugyoN+88vCOvhlUfruI6DCwtDoFrq8t34huUyZSjQwBGHzZMS8ynsb+miKM/rgV9huPYfRrPew9j+PuZ7l4PkP4amu7A5bplUd2/DaHD4f4LVqY38vGtrzUH0JJF2DSg45RYZORGN9N5reev9BlUDCU5qPnizwYBL396BpcwcUDflxo8nDJ+xKGmnxU6aAIkgXw3fOLVudsfHQ8hosW5+LsXmHTwNhCRDfrtVl0uHgNeh3ajmdAKSRPqv+mA8KGHVkwxPycFArET1E0BCbnUd/Jb6RRXaeDUTn7pQugfVKLav4eTEKKeIcJvkCsuwy6rszBym/am4+GUmUPnyULoC/VwVyaxAtcHlhEOadh2/Kj9f3hxLnf+Xc1MNdlJxQvyCH1+8pK+BfRfH4WvYJGGmW7wm8fWMDFVrdgR9luykf1ZiiOsgIEw2MXPmlyRQZKz+bhzK7Q5cQNB5ptvHu6XFw5JSvETZjUC+BnMD7kwaVv3OgaWhRsZ8tkoaEuB3ructqN+nb+bkCj6qwuIm5QipQJ4Jv0ocPixIW+hShGh9FtgNlciOpi7hcWvVedGODfJ57R8ILsCD1h5AsQYDBo+R8V1/1xOtIwHi3AV7Xa5YzQ5iaC8YOhLHz80DMeETIFIMlN0xRMfdGTFu0TGlS9qsO7xzbAkC26GYDIWxjc+c6BiShjzY6L9tFhkjC18EaQkB7LSodtN+14uiXyyWt3alFbkYsThzWRRvMhgc++t+ai5/vJIiE9lu4BJGZvviwynszvxsZNOL1ztf3lPDrSBRjzwiKwn8xfsridLsaaQrIAE2N+4fwt1uJYssbrc/BTZ3bsXYP/nt12VHTyzhHKNmK0lufymuQ9T7IADqdo4bs/j8o33UgG4xtF6HwtI+Fw1ys+D+DOGwvlbZmSBbCJs0GygtumkRQTiT56BXl0EccqRfUCpORYfC2zPgWgctYFgMpZFwAqR/UCKHYo+vk1Jy5edyEVfHBSh/On8qAEigVCRUf+RSqx/7wVSrC+BkAhOLddjWOJ4aYAl9ivnTOs1MJyHjAF9TJFB2ts1AqxnQ4WGKkVYjvNVVdBrXCVZdxPshBy/5ewVivDpDJMGX81hrZBim2B2gjbvFwzZD3wC9RTNdJPnv6L3MVyIMTQdQBWwUG14njDtgZZEiBURcWYkPYwJn4BpSAUDtXTMZVIT0/wimsGOSJygWAHht4Drtw0fegP1gqKjOdYL55GAqRz+fwDAAAA//9Pf5kaAAAABklEQVQDAO+syCI+X4KmAAAAAElFTkSuQmCC';
+const LEMA = 'Fichás tu guardia, cobrás tu guardia.';
+document.querySelectorAll('img.logo-app').forEach((i) => { i.src = LOGO; });
+const DIAS_CAB = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+const TIPOS = { CONTRATO: 'Contrato', REEMPLAZO_HOSPITAL: 'Paga el hospital', COBERTURA_COMPANERO: 'Paga el compañero' };
+const ESTADOS = { PREVISTA: 'Prevista', CONFIRMADA: 'Confirmada', CONFIRMADA_ANTICIPADA: 'Confirmada por adelantado', ESPERANDO_CONFIRMACION_TITULAR: 'Esperando confirmación', EN_CONFLICTO: 'En conflicto', ANULADA: 'Anulada' };
+const NAV_MEDICO = [['mes', 'Mi mes'], ['vacaciones', 'Ausencias'], ['contrato', 'Mi perfil']];
+const NAV_SERVICIO = ['servicio', 'Mi servicio'];
+const NAV_JEFE = [['servicio', '‹ Mi servicio'], ['tablero', 'Tablero'], ['conflictos', 'Conflictos'], ['excel', 'Excel'], ['medicos', 'Médicos'], ['ajustes', 'Ajustes']];
+const VISTAS_JEFE = NAV_JEFE.map(n => n[0]).filter((v) => v !== 'servicio');
+
+let token = leer();
+let datos = null;
+let vista = 'mes';
+let modoJefe = false;
+let mesActual = null;
+let aviso = null;
+const $ = (id) => document.getElementById(id);
+
+function leer() { try { return localStorage.getItem(CLAVE) || ''; } catch (e) { return ''; } }
+function escribir(v) { try { v ? localStorage.setItem(CLAVE, v) : localStorage.removeItem(CLAVE); } catch (e) {} }
+
+// Crea nodos uno por uno: los nombres y textos de la planilla nunca se interpretan como HTML.
+function el(tag, props, ...hijos) {
+  const n = document.createElement(tag);
+  Object.entries(props || {}).forEach(([k, v]) => {
+    if (v === undefined || v === null || v === false) return;
+    if (k === 'class') n.className = v;
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else if (k in n && k !== 'list') n[k] = v;
+    else n.setAttribute(k, v);
+  });
+  hijos.flat().forEach((h) => { if (h !== null && h !== undefined && h !== false) n.append(h.nodeType ? h : String(h)); });
+  return n;
+}
+
+// Todo lo que muestran las pantallas viene en un "paquete" que se guarda en el celular: las pantallas se
+// arman desde ahí, sin esperar al servidor. Cada escritura devuelve el paquete actualizado.
+const CLAVE_PAQUETE = 'ficha_paquete';
+const CLAVE_MEDIDAS = 'ficha_medidas';
+const VISTAS_DE_PAQUETE = ['mes', 'libres', 'vacaciones', 'deudas'];
+let paquete = null;
+let ultimaSync = 0;
+// Versión de la forma del paquete: si cambia, lo guardado en el celular se descarta solo y se vuelve a pedir.
+const VERSION_PAQUETE = 2;
+const mesValido = (d) => !!d && Array.isArray(d.dias) && d.dias.length > 0 && d.dias.every((x) => x && typeof x.fecha === 'string' && Array.isArray(x.guardias))
+  && Array.isArray(d.guardias) && Array.isArray(d.pendientes);
+function inicioValido(i) { return !!i && !!i.yo && i.yo.id !== undefined && typeof i.hoy === 'string' && Array.isArray(i.turnos) && Array.isArray(i.companeros); }
+function paqueteValido(p) {
+  return !!p && inicioValido(p.inicio) && !!p.meses && typeof p.meses === 'object' && Object.keys(p.meses).length > 0 &&
+    Object.values(p.meses).every(mesValido) && Array.isArray(p.libres) && Array.isArray(p.vacaciones);
+}
+function leerPaquete() {
+  let g = null;
+  try { g = JSON.parse(localStorage.getItem(CLAVE_PAQUETE) || 'null'); } catch (e) { g = null; }
+  const p = g && g.v === VERSION_PAQUETE ? g.p : null;
+  if (!p || !paqueteValido(p) || !token || token.split('.')[0] !== String(p.inicio.yo.id)) { if (g) olvidarPaquete(); return null; }
+  return p;
+}
+function aplicarPaquete(p) {
+  if (!p || !inicioValido(p.inicio)) return false;
+  paquete = p;
+  datos = p.inicio;
+  ultimaSync = Date.now();
+  ponerNumeroEnIcono();
+  try { if (paqueteValido(p)) localStorage.setItem(CLAVE_PAQUETE, JSON.stringify({ v: VERSION_PAQUETE, p: p })); } catch (e) { /* sin memoria: igual anda */ }
+  return true;
+}
+// Guardias libres que YO puedo tomar: no mías, sin superposición y sin estar ausente (lo decide el servidor en puede_tomar).
+function libresParaMi(mes) {
+  return ((paquete && paquete.libres) || []).filter((l) => l.puede_tomar && !l.mia && (!mes || String(l.fecha).slice(0, 7) === mes));
+}
+// Cada turno es un puesto distinto: se nombra siempre por turno.
+const TURNO_CORTO = { '24H': '24 h', '12H_DIA': 'Día 12 h', '12H_NOCHE': 'Noche 12 h' };
+const etiquetaLibre = (l) => (TURNO_CORTO[l.turno_id] || (l.horas + ' h')) + ' · Libre';
+// Número de guardias libres en el ícono de la app (Badging API), si el celular lo permite.
+function ponerNumeroEnIcono() {
+  try {
+    if (!('setAppBadge' in navigator)) return;
+    const n = token ? libresParaMi().length : 0;
+    (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {});
+  } catch (e) { /* no lo permite */ }
+}
+function olvidarPaquete() { paquete = null; try { localStorage.removeItem(CLAVE_PAQUETE); } catch (e) {} }
+// Tiempos de cada llamada (para la pestaña Mi servicio del jefe).
+function medir(metodo, total, servidor) {
+  try {
+    const l = JSON.parse(localStorage.getItem(CLAVE_MEDIDAS) || '[]');
+    l.push({ m: metodo, t: Math.round(total), s: servidor || 0, f: Date.now() });
+    localStorage.setItem(CLAVE_MEDIDAS, JSON.stringify(l.slice(-60)));
+  } catch (e) {}
+}
+// Lecturas: si el servidor tarda más de 8 s, se corta y la pantalla ofrece [Reintentar].
+// Escrituras: no se cortan (el servidor puede estar guardando), pero el cartelito avisa que tarda.
+const ESPERA_MAXIMA = 8000;
+const METODOS_QUE_ESCRIBEN = /^(confirmarMes|charla|registro(Pin|Guardar|Confirmar)|guardar|quitar|hagoYo|meCubre|responder|cargar|editar|desmarcar|anular|deshacer|agregar|cancelar|recibi|tomar|liberar|cambiar|regenerar|corregir|borrar)/;
+function llamar(metodo, ...args) {
+  const t0 = performance.now();
+  const escribe = METODOS_QUE_ESCRIBEN.test(metodo);
+  return new Promise((ok0, mal0) => {
+    let listo = false;
+    const ok = (v) => { if (!listo) { listo = true; clearTimeout(reloj); ok0(v); } };
+    const mal = (e) => { if (!listo) { listo = true; clearTimeout(reloj); mal0(e); } };
+    const reloj = setTimeout(() => {
+      if (escribe) { try { $('guardando').textContent = 'El servidor tarda en responder… sigue guardando'; } catch (e) {} return; }
+      medir(metodo + ' (más de 8 s)', performance.now() - t0, 0);
+      mal(new Error('El servidor tarda en responder.'));
+    }, ESPERA_MAXIMA);
+    google.script.run
+      .withSuccessHandler((r) => {
+        medir(metodo, performance.now() - t0, r && r.ms);
+        if (r && r.paquete) aplicarPaquete(r.paquete);
+        if (r && r.ok) return ok(r.datos);
+        if (r && r.sesion) { salir(); return mal(new Error(r.error)); }
+        if (r && r.registro) { arrancar(); return mal(new Error(r.error)); }
+        mal(new Error((r && r.error) || 'Hubo un error.'));
+      })
+      .withFailureHandler(() => mal(new Error('No hay conexión. Probá de nuevo.')))
+      .api(token, metodo, args, { mes: mesActual });
+  });
+}
+// Lee del paquete; si no está (por ej., otro mes), lo pide al servidor y lo guarda.
+async function delPaquete(clave, metodo, ...args) {
+  if (paquete && paquete[clave] !== undefined) return paquete[clave];
+  const d = await llamar(metodo, ...args);
+  if (paquete) paquete[clave] = d;
+  return d;
+}
+// Si lo guardado para ese mes falta o está incompleto, se pide de nuevo al servidor.
+async function mesDelPaquete(mes) {
+  if (paquete && paquete.meses && mesValido(paquete.meses[mes])) return paquete.meses[mes];
+  const d = await llamar('miMes', mes);
+  if (paquete && mesValido(d)) { paquete.meses = paquete.meses || {}; paquete.meses[mes] = d; }
+  return d;
+}
+// Trae el paquete de nuevo sin bloquear (al abrir la app y al volver a ella) y redibuja si corresponde.
+async function sincronizar() {
+  if (!token) return;
+  try { aplicarPaquete(await llamar('paquete', mesActual)); repintarFondo(); } catch (e) { /* se sigue con lo guardado */ }
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && paquete && Date.now() - ultimaSync > 3000 && !enCurso) sincronizar();
+});
+function repintarFondo() {
+  if (!datos || datos.registro || modoJefe || !VISTAS_DE_PAQUETE.includes(vista)) return;
+  const y = window.scrollY;
+  ir(vista);
+  window.scrollTo(0, y);
+}
+
+// Guardar de fondo: la pantalla cambia al instante (cambio previsto) y aparece "Guardando…".
+// Las escrituras van de a una, en orden. Si falla, vuelve a como estaba y avisa.
+let colaGuardado = Promise.resolve();
+let enCurso = 0;
+function marcarGuardando() { $('guardando').hidden = enCurso === 0; if (!enCurso) $('guardando').textContent = 'Guardando…'; }
+function enFondo(metodo, args, op) {
+  op = op || {};
+  const foto = paquete ? JSON.stringify(paquete) : null;
+  if (op.cambio && paquete) { try { op.cambio(paquete); ponerNumeroEnIcono(); } catch (e) { /* solo visual */ } }
+  if (op.texto) aviso = { texto: op.texto };
+  if (op.ir) ir(op.ir);
+  enCurso++;
+  marcarGuardando();
+  const p = colaGuardado.then(() => llamar(metodo, ...args));
+  colaGuardado = p.catch(() => {});
+  return p.then((d) => {
+    // El mensaje del toque sigue a la vista después de guardar (si no, se borraría al redibujar).
+    if (op.texto && !(aviso && aviso.error)) aviso = { texto: op.texto };
+    if (op.listo) op.listo(d);
+    repintarFondo();
+    return d;
+  }, (e) => {
+    if (foto) aplicarPaquete(JSON.parse(foto));
+    aviso = { texto: 'No se guardó: ' + e.message, error: true };
+    if (op.alFallar) { try { op.alFallar(e); } catch (x) { /* solo visual */ } }
+    ponerNumeroEnIcono();
+    if (VISTAS_DE_PAQUETE.includes(vista) && !modoJefe) repintarFondo(); else ir('mes');
+  }).finally(() => { enCurso--; marcarGuardando(); });
+}
+// Cambios previstos sobre el paquete (se corrigen solos con la respuesta del servidor).
+function cadaGuardia(p, id, fn) {
+  Object.values(p.meses || {}).forEach((m) => {
+    (m.guardias || []).forEach((g) => { if (String(g.id) === String(id)) fn(g, false); });
+    (m.dias || []).forEach((d) => d.guardias.forEach((f) => { if (String(f.id) === String(id)) fn(f, true); }));
+    m.pendientes = (m.pendientes || []).filter((g) => String(g.id) !== String(id));
+  });
+}
+const previsto = {
+  confirmar: (g) => (p) => cadaGuardia(p, g.id, (x) => {
+    x.color = g.anticipable && g.futura ? 'anticipada' : 'confirmada';
+    x.estado = g.anticipable && g.futura ? 'CONFIRMADA_ANTICIPADA' : 'CONFIRMADA';
+    x.debe_responder = false; x.puede_hago_yo = false;
+  }),
+  respondido: (g) => (p) => cadaGuardia(p, g.id, (x) => { x.debe_responder = false; }),
+  desmarcar: (g) => (p) => cadaGuardia(p, g.id, (x) => { x.estado = 'PREVISTA'; x.color = g.tipo === 'CONTRATO' ? 'contrato' : 'prevista'; }),
+  quitar: (g) => (p) => Object.values(p.meses || {}).forEach((m) => {
+    m.guardias = (m.guardias || []).filter((x) => String(x.id) !== String(g.id));
+    (m.dias || []).forEach((d) => { d.guardias = d.guardias.filter((f) => String(f.id) !== String(g.id)); });
+  }),
+  tomar: (l) => (p) => {
+    p.libres = (p.libres || []).filter((x) => String(x.id) !== String(l.id));
+    Object.values(p.meses || {}).forEach((m) => {
+      if (m.libres) m.libres = Math.max(0, m.libres - 1);
+      (m.dias || []).forEach((d) => {
+        if (d.fecha === l.fecha) { d.guardias.push({ id: l.id, color: 'prevista', texto: (l.horas || '') + ' h' }); (d.ocupado = d.ocupado || []).push(l.turno_id); }
+      });
+    });
+  },
+  liberar: (g) => (p) => cadaGuardia(p, g.id, (x) => { x.color = 'prevista'; x.en_bolsa = true; x.puede_liberar = false; }),
+  pago: (id) => (p) => { (p.deudas && p.deudas.me_deben || []).forEach((d) => { if (String(d.id) === String(id)) d.estado = 'pagada'; }); }
+};
+// Turnos que se pisan con lo que ya hace ese día (24 h pisa todo; 12 h de día y de noche no se pisan).
+const sePisan = (a, b) => a === b || a === '24H' || b === '24H';
+function diaDelPaquete(fecha) {
+  const m = paquete && paquete.meses && paquete.meses[fecha.slice(0, 7)];
+  return m ? (m.dias || []).find((d) => d.fecha === fecha) || null : null;
+}
+function turnosLibres(fecha) {
+  const d = diaDelPaquete(fecha);
+  if (!d) return datos.turnos.map((t) => t.id);
+  if (d.vacaciones) return [];
+  return datos.turnos.map((t) => t.id).filter((t) => !(d.ocupado || []).some((o) => sePisan(o, t)));
+}
+function porQueNoHayTurno(fecha) {
+  const d = diaDelPaquete(fecha);
+  if (d && d.vacaciones) return 'Ese día estás ausente: no podés cargar ni tomar guardias.';
+  return (d && d.ocupado_texto) || 'Ese día ya no te queda horario libre.';
+}
+const antesDeLaApp = (fecha) => !!(datos.primer_mes && fecha.slice(0, 7) < datos.primer_mes);
+
+function pintar(...nodos) {
+  const app = $('app');
+  app.className = modoJefe && (vista === 'tablero' || vista === 'excel') ? 'ancho' : (!modoJefe && vista === 'mes' ? 'concharla' : '');
+  app.replaceChildren(...nodos.flat().filter(Boolean));
+  window.scrollTo(0, 0);
+}
+function cargando() { pintar(el('div', { class: 'cargando' }, 'Cargando…')); }
+// Error inesperado: "Algo falló, reintentá" y aviso por mail a la dueña (el servidor manda como mucho uno por hora).
+let fallaReportada = false;
+function reportarFalla(e) {
+  if (fallaReportada) return;
+  fallaReportada = true;
+  try {
+    google.script.run.withFailureHandler(() => {}).reportarError(token || '', {
+      mensaje: String((e && e.message) || e || ''), pila: String((e && e.stack) || ''), vista: vista,
+      navegador: navigator.userAgent, direccion: location.pathname + location.search
+    });
+  } catch (x) {}
+}
+function mostrarFalla(e) {
+  reportarFalla(e);
+  enCurso = 0;
+  try { $('guardando').hidden = true; } catch (x) {}
+  $('app').replaceChildren(el('div', { class: 'error', id: 'falla' }, 'Algo falló, reintentá.'),
+    el('button', { class: 'grande', id: 'btn-reintentar', onclick: () => { olvidarPaquete(); fallaReportada = false; arrancar(); } }, 'Reintentar'));
+}
+window.addEventListener('error', (ev) => { if (ev && ev.error) mostrarFalla(ev.error); });
+window.addEventListener('unhandledrejection', (ev) => { mostrarFalla(ev && ev.reason); });
+// Versión de la app (la pone tools/web/construir.js al armarla).
+const VERSION_APP = (window.GUARDIAS_CONFIG && window.GUARDIAS_CONFIG.version) || 'Apps Script';
+function mostrarError(e) { pintar(el('div', { class: 'error' }, e.message), el('button', { class: 'grande sec', onclick: () => ir(vista) }, 'Reintentar')); }
+function bloqueAviso() {
+  if (!aviso) return null;
+  const a = aviso;
+  aviso = null;
+  return el('div', { class: a.error ? 'error' : 'ok', role: 'status' }, a.texto,
+    a.deshacer ? el('div', { style: 'margin-top:8px' }, botonDeshacer(a.deshacer)) : null);
+}
+function botonDeshacer(id) {
+  return el('button', { class: 'chico', onclick: () => enFondo('deshacer', [id], { texto: 'Deshaciendo…', ir: 'mes', listo: () => { aviso = { texto: 'Deshecho.' }; } }) }, 'Deshacer');
+}
+// Botón que se desactiva mientras espera: evita confirmar dos veces por tocar dos veces.
+function accion(fn) {
+  return async (ev) => {
+    const b = ev.currentTarget;
+    b.disabled = true;
+    try { await fn(); } catch (e) { aviso = { texto: e.message, error: true }; b.disabled = false; ir(vista); }
+  };
+}
+function fechaLinda(f) { const p = f.split('-'); return Number(p[2]) + '/' + p[1] + '/' + p[0]; }
+function categoriaLocal(f) {
+  const d = new Date(f + 'T12:00:00').getDay();
+  return d === 0 || d === 6 || datos.feriados.includes(f) ? 'no hábil' : 'hábil';
+}
+const MESES_LARGOS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+function nombreMesLargo(m) { return m ? MESES_LARGOS[Number(m.slice(5)) - 1] + ' ' + m.slice(0, 4) : ''; }
+function sumarMes(m, n) { const d = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5) - 1 + n, 1)); return d.toISOString().slice(0, 7); }
+function navMes(titulo, cambiar) {
+  return el('div', { class: 'mesnav' },
+    el('button', { 'aria-label': 'Mes anterior', onclick: () => { mesActual = sumarMes(mesActual, -1); cambiar(); } }, '‹'),
+    el('b', null, titulo),
+    el('button', { 'aria-label': 'Mes siguiente', onclick: () => { mesActual = sumarMes(mesActual, 1); cambiar(); } }, '›'));
+}
+
+// --- Ingreso ---
+function portada() {
+  return el('div', { class: 'portada' }, el('img', { src: LOGO, alt: '' }), el('h1', null, 'Fichá'),
+    el('p', { class: 'lema' }, LEMA), el('p', { class: 'servicio' }, 'UTI UPA 5'));
+}
+function ocultarMarco() {
+  $('cab').hidden = true;
+  $('nav').hidden = true;
+  $('fijo').hidden = true;
+}
+async function pantallaLogin() {
+  ocultarMarco();
+  if (debeMostrarInstalacion()) return pantallaInstalar();
+  vista = 'mes';
+  cargando();
+  google.script.run.withSuccessHandler((lista) => {
+    const sel = el('select', { id: 'quien' }, el('option', { value: '' }, 'Elegí tu nombre…'), lista.map((m) => el('option', { value: m.id }, m.nombre)));
+    const pin = el('input', { id: 'pin', type: 'password', inputMode: 'numeric', maxLength: 4, autocomplete: 'current-password', pattern: '[0-9]*' });
+    const error = el('div', { class: 'error', hidden: true, role: 'alert' });
+    const boton = el('button', { class: 'grande', type: 'submit' }, 'Entrar');
+    const form = el('form', { onsubmit: (ev) => {
+      ev.preventDefault();
+      error.hidden = true;
+      if (!sel.value || pin.value.length !== 4) { error.textContent = 'Elegí tu nombre y escribí tu PIN de 4 números.'; error.hidden = false; return; }
+      boton.disabled = true;
+      google.script.run.withSuccessHandler((r) => {
+        if (r.ok) { token = r.token; escribir(token); arrancar(); return; }
+        error.textContent = r.error; error.hidden = false; boton.disabled = false; pin.value = '';
+      }).withFailureHandler(() => { error.textContent = 'No hay conexión. Probá de nuevo.'; error.hidden = false; boton.disabled = false; }).login(sel.value, pin.value);
+    } }, el('label', { htmlFor: 'quien' }, 'Nombre'), sel, el('label', { htmlFor: 'pin' }, 'PIN'), pin, el('br'), boton);
+    pintar(portada(), error, el('div', { class: 'tarjeta' }, form),
+      el('button', { class: 'grande sec', id: 'btn-registrarme', onclick: () => pantallaAutoRegistro() }, 'No estoy en la lista → Registrarme'),
+      el('div', { class: 'regla' }, 'Cargar es la forma de cobrar: lo que no esté confirmado al cierre del mes se reclama en el cierre siguiente.'));
+  }).withFailureHandler(() => mostrarError(new Error('No hay conexión. Probá de nuevo.'))).medicosPublico();
+}
+
+// "No estoy en la lista": código del servicio + nombre y apellido + PIN. Después sigue el registro de siempre.
+function errorPin(pin, repetido) {
+  if (!/^\d{4}$/.test(pin)) return 'El PIN tiene que tener 4 números.';
+  if (/^(\d)\1{3}$/.test(pin)) return 'Elegí un PIN que no sea 4 números iguales (como 1111).';
+  const d = pin.split('').map(Number);
+  const seguidos = (paso) => d.every((x, i) => i === 0 || x === d[i - 1] + paso);
+  if (seguidos(1) || seguidos(-1)) return 'Elegí un PIN que no sea de números seguidos (como 1234 o 4321).';
+  if (repetido !== undefined && pin !== repetido) return 'Los dos PIN no coinciden.';
+  return '';
+}
+function nombreComoExcel(t) {
+  return String(t || '').toUpperCase().replace(/Ñ/g, '\u0001').normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/\u0001/g, 'Ñ').replace(/[^A-ZÑ' -]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function pantallaAutoRegistro() {
+  ocultarMarco();
+  const codigo = el('input', { id: 'a-codigo', autocapitalize: 'characters', autocomplete: 'off', spellcheck: false, maxLength: 12 });
+  const nombre = el('input', { id: 'a-nombre', autocapitalize: 'words', autocomplete: 'name', maxLength: 60 });
+  const como = el('div', { class: 'suave', id: 'a-como' });
+  const verComo = () => { const n = nombreComoExcel(nombre.value); como.textContent = n ? 'Vas a figurar como: ' + n : 'Así va al Excel: en mayúsculas y sin tildes.'; };
+  nombre.addEventListener('input', verComo);
+  verComo();
+  const a = el('input', { id: 'a-pin', type: 'password', inputMode: 'numeric', maxLength: 4, pattern: '[0-9]*', autocomplete: 'new-password' });
+  const b = el('input', { id: 'a-pin2', type: 'password', inputMode: 'numeric', maxLength: 4, pattern: '[0-9]*', autocomplete: 'new-password' });
+  const error = el('div', { class: 'error', hidden: true, role: 'alert' });
+  const caja = el('div', { id: 'a-parecido' });
+  const boton = el('button', { class: 'grande', type: 'submit', id: 'a-seguir' }, 'Siguiente');
+  const jefe = el('input', { id: 'a-codigo-jefe', autocapitalize: 'characters', autocomplete: 'off', spellcheck: false, maxLength: 12 });
+  const cajaJefe = el('div', { id: 'a-caja-jefe', hidden: true }, el('label', { htmlFor: 'a-codigo-jefe' }, 'Código de jefe'), jefe,
+    el('p', { class: 'suave', style: 'margin:4px 0 0' }, 'Con este código quedás como jefe del servicio.'));
+  const linkJefe = el('a', { href: '#', id: 'a-soy-jefe', class: 'chico-link', style: 'text-align:left;padding:8px 0', onclick: (ev) => {
+    ev.preventDefault(); cajaJefe.hidden = false; linkJefe.hidden = true; jefe.focus();
+  } }, 'Soy el jefe del servicio');
+  let nombreOk = '';
+  const enviar = (otraPersona) => {
+    error.hidden = true;
+    caja.replaceChildren();
+    const fallar = (t) => { error.textContent = t; error.hidden = false; boton.disabled = false; error.scrollIntoView({ block: 'center' }); };
+    if (!codigo.value.trim()) return fallar('Escribí el código del servicio.');
+    if (!cajaJefe.hidden && !jefe.value.trim()) return fallar('Escribí el código de jefe, o tocá Volver si no sos el jefe.');
+    const n = nombreComoExcel(nombre.value);
+    if (n.split(' ').length < 2) return fallar('Escribí tu nombre y tu apellido.');
+    const problema = errorPin(a.value, b.value);
+    if (problema) return fallar(problema);
+    // Antes de mandar: confirmar cómo va a figurar en el Excel de RRHH.
+    if (nombreOk !== n) {
+      caja.replaceChildren(el('div', { class: 'tarjeta', id: 'a-confirmar-nombre', role: 'alert' },
+        el('div', null, 'Así vas a figurar en el Excel de RRHH:'), el('div', { class: 'destacado', id: 'a-nombre-excel', style: 'margin:6px 0 10px' }, n),
+        el('button', { class: 'grande', type: 'button', id: 'a-nombre-ok', onclick: () => { nombreOk = n; enviar(otraPersona); } }, 'Es correcto'),
+        el('button', { class: 'grande sec', type: 'button', id: 'a-nombre-corregir', onclick: () => { caja.replaceChildren(); nombre.focus(); } }, 'Corregir')));
+      caja.scrollIntoView({ block: 'center' });
+      return;
+    }
+    boton.disabled = true;
+    google.script.run.withSuccessHandler((r) => {
+      if (r.ok) { token = r.token; escribir(token); arrancar(); return; }
+      if (r.parecido) {
+        boton.disabled = false;
+        caja.replaceChildren(el('div', { class: 'regla', role: 'alert' }, el('b', null, r.error),
+          el('div', { style: 'margin-top:10px' },
+            r.activo ? el('button', { class: 'grande', type: 'button', id: 'a-soy', onclick: () => pantallaLogin() }, 'Sí, soy yo → volver a la lista') : null,
+            r.puede_seguir ? el('button', { class: 'grande sec', type: 'button', id: 'a-otra', onclick: () => enviar(true) }, 'No, soy otra persona') : null)));
+        caja.scrollIntoView({ block: 'center' });
+        return;
+      }
+      fallar(r.error);
+    }).withFailureHandler(() => fallar('No hay conexión. Probá de nuevo.')).autoRegistro(codigo.value, nombre.value, a.value, !!otraPersona, cajaJefe.hidden ? '' : jefe.value);
+  };
+  const form = el('form', { onsubmit: (ev) => { ev.preventDefault(); enviar(false); } },
+    el('label', { htmlFor: 'a-codigo', style: 'margin-top:0' }, 'Código del servicio'), codigo,
+    el('p', { class: 'suave', style: 'margin:4px 0 0' }, 'Te lo pasa un compañero o el jefe.'), linkJefe, cajaJefe,
+    el('label', { htmlFor: 'a-nombre' }, 'Nombre y apellido'), nombre, como,
+    el('label', { htmlFor: 'a-pin' }, 'Creá tu PIN (4 números)'), el('div', { class: 'suave' }, 'No pueden ser 4 números iguales ni seguidos (como 1111 o 1234).'), a, el('label', { htmlFor: 'a-pin2' }, 'Repetilo'), b, el('br'), el('br'), boton);
+  pintar(el('h2', null, 'Registrarme'), error, caja, el('div', { class: 'tarjeta' }, form),
+    el('button', { class: 'grande sec', type: 'button', onclick: () => pantallaLogin() }, 'Volver'));
+}
+
+// --- Pantalla de instalación (solo en la app de GitHub Pages, abierta en el navegador sin instalar) ---
+let eventoInstalar = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); eventoInstalar = e; if (vista === 'instalar') pantallaInstalar(); });
+window.addEventListener('appinstalled', () => { eventoInstalar = null; if (vista === 'instalar') pantallaInstalar(true); });
+function sesionLeer(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+function sesionEscribir(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+function debeMostrarInstalacion() {
+  const c = window.GUARDIAS_CONFIG;
+  return !!(c && c.instalable) && !instalada() && !INICIO.v && sesionLeer('ficha_navegador') !== '1';
+}
+function plataformaInstalar() {
+  const ua = navigator.userAgent;
+  if (/iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'ios';
+  return /Android/.test(ua) ? 'android' : 'otro';
+}
+function esSafariIOS() { return !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|FBAN|FBAV|Instagram|Line\//.test(navigator.userAgent); }
+const IMG_MENU = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 84"><rect width="120" height="84" fill="#f1f3f4"/><rect x="0" y="0" width="120" height="22" fill="#fff" stroke="#dadce0"/><rect x="8" y="6" width="84" height="10" rx="5" fill="#f1f3f4"/><g fill="#3c4043"><circle cx="108" cy="6" r="2"/><circle cx="108" cy="11" r="2"/><circle cx="108" cy="16" r="2"/></g><rect x="40" y="28" width="76" height="46" rx="4" fill="#fff" stroke="#dadce0"/><text x="46" y="44" font-family="Arial" font-size="9" fill="#999">Historial</text><rect x="42" y="50" width="72" height="14" rx="3" fill="#fff3c4"/><text x="46" y="60" font-family="Arial" font-size="9" fill="#111" font-weight="700">Instalar app</text></svg>';
+function pasosIOS() {
+  return el('ol', { class: 'pasos-ios' },
+    el('li', null, svgImg(IMG_COMPARTIR, 'Botón Compartir de Safari'), el('span', null, el('b', null, '1. '), 'En Safari, tocá el botón ', el('b', null, 'Compartir'), ' (el cuadrado con la flecha hacia arriba).')),
+    el('li', null, svgImg(IMG_AGREGAR, 'Opción Agregar a pantalla de inicio'), el('span', null, el('b', null, '2. '), 'Bajá y tocá ', el('b', null, 'Agregar a pantalla de inicio'), '. Después, ', el('b', null, 'Agregar'), '.')),
+    el('li', null, svgImg(imgIcono(), 'Ícono de Fichá en la pantalla de inicio'), el('span', null, el('b', null, '3. '), 'Abrí ', el('b', null, 'Fichá'), ' desde ese ícono.')));
+}
+function pantallaInstalar(listo) {
+  vista = 'instalar';
+  ocultarMarco();
+  const p = plataformaInstalar();
+  const nodos = [portada()];
+  const android = () => {
+    if (listo) return [el('div', { class: 'ok', id: 'i-listo' }, '¡Listo! Abrí Fichá desde el ícono amarillo de tu pantalla de inicio.')];
+    if (eventoInstalar) {
+      return [el('button', { class: 'grande', id: 'i-instalar', onclick: async () => {
+        const ev = eventoInstalar;
+        eventoInstalar = null;
+        ev.prompt();
+        const r = await ev.userChoice.catch(() => null);
+        pantallaInstalar(!!(r && r.outcome === 'accepted'));
+      } }, 'Instalar Fichá'),
+      el('p', { class: 'suave' }, 'Queda como una app más en tu celular, con su ícono amarillo.')];
+    }
+    const menu = el('div', { class: 'regla', hidden: true, id: 'i-menu' }, el('div', { style: 'display:flex;gap:12px;align-items:center' }, svgImg(IMG_MENU, 'Menú de Chrome'),
+      el('span', null, 'Tocá el menú ', el('b', null, '⋮'), ' (arriba a la derecha) → ', el('b', null, '"Instalar app"'), ' o ', el('b', null, '"Agregar a la pantalla principal"'), '.')));
+    return [el('button', { class: 'grande', id: 'i-instalar', onclick: () => { menu.hidden = false; } }, 'Instalar Fichá'), menu];
+  };
+  const ios = () => esSafariIOS()
+    ? [el('h3', null, 'Agregala a tu pantalla de inicio'), el('div', { class: 'tarjeta' }, pasosIOS())]
+    : [el('div', { class: 'regla', id: 'i-safari' }, el('b', null, 'Abrí este link en Safari'), ' para poder instalarla. Copialo y pegalo en Safari.',
+        el('div', { style: 'margin-top:8px' }, el('button', { class: 'chico', type: 'button', onclick: (ev) => {
+          const b = ev.currentTarget;
+          (navigator.clipboard ? navigator.clipboard.writeText(location.href) : Promise.reject()).then(() => { b.textContent = 'Copiado ✓'; }, () => { b.textContent = location.href; });
+        } }, 'Copiar el link'))),
+      el('div', { class: 'tarjeta' }, pasosIOS())];
+  if (p === 'android') nodos.push(el('h3', null, 'Instalá la app en tu celular'), ...android());
+  else if (p === 'ios') nodos.push(...ios());
+  else nodos.push(el('p', null, 'Abrí este link desde tu celular para instalar Fichá.'),
+    el('h3', null, 'Si tenés Android'), ...android(), el('h3', null, 'Si tenés iPhone'), el('div', { class: 'tarjeta' }, pasosIOS()));
+  if (PUSH && PUSH.simularInstalacion) nodos.push(el('button', { class: 'chico', id: 'i-simular', onclick: () => { PUSH.simularInstalacion(); vista = 'mes'; arrancar(); } }, 'DEMO: simular que ya la instalé'));
+  nodos.push(el('a', { href: '#', class: 'chico-link', id: 'i-navegador', onclick: (ev) => { ev.preventDefault(); sesionEscribir('ficha_navegador', '1'); vista = 'mes'; arrancar(); } },
+    'Seguir en el navegador' + (p === 'ios' ? ' (así no te llegan los avisos)' : '')));
+  pintar(nodos);
+}
+
+function salir() { token = ''; escribir(''); datos = null; olvidarPaquete(); ponerNumeroEnIcono(); modoJefe = false; pantallaLogin(); }
+
+// Si hay un paquete guardado en el celular, la app abre al instante con eso y actualiza de fondo.
+async function arrancar() {
+  if (debeMostrarInstalacion()) return pantallaInstalar();
+  if (!token) return pantallaLogin();
+  const guardado = leerPaquete();
+  if (guardado && guardado.meses) {
+    aplicarPaquete(guardado);
+    ultimaSync = 0;
+  } else {
+    cargando();
+    try { aplicarPaquete(await llamar('paquete')); } catch (e) { if (token) mostrarError(e); return; }
+  }
+  if (!mesActual) mesActual = datos.hoy.slice(0, 7);
+  $('cab').hidden = false;
+  $('cab-nombre').textContent = datos.yo.nombre;
+  $('btn-yo').textContent = iniciales(datos.yo.nombre);
+  $('btn-jefe').hidden = true;
+  if (datos.registro) return pantallaRegistro();
+  seguirAlInicio();
+  if (!ultimaSync) sincronizar();
+}
+
+function seguirAlInicio() {
+  let inicial = INICIO.v || 'mes';
+  if (VISTAS_JEFE.includes(inicial)) modoJefe = !!datos.yo.admin;
+  INICIO.v = '';
+  if (inicial === 'confirmar' && INICIO.g) return irConfirmar(INICIO.g);
+  ir(inicial === 'confirmar' ? 'mes' : inicial);
+}
+
+const esSolo = () => !!datos && datos.yo.vinculo === 'SOLO_REEMPLAZO';
+const NOMBRE_DIA = { lunes: 'Lun', martes: 'Mar', miercoles: 'Mié', jueves: 'Jue', viernes: 'Vie', sabado: 'Sáb', domingo: 'Dom' };
+
+// --- Registro: un paso por pantalla. Hasta terminarlo no se puede hacer nada más. ---
+let reg = null;
+function pantallaRegistro() {
+  $('nav').hidden = true;
+  $('fijo').hidden = true;
+  $('btn-jefe').hidden = true;
+  reg = { paso: datos.registro.paso, b: Object.assign({ contrato: [], reemplazos: [] }, datos.registro.borrador) };
+  pasoRegistro();
+}
+function pasoRegistro() {
+  ({ '1': regPin, '2': regVinculo, '3': regGuardia, '3v': regVacaciones, '4': regAvisos, '5': regResumen }[reg.paso] || regVinculo)();
+}
+function progreso(n) {
+  return el('div', { class: 'progreso', 'aria-label': 'Paso ' + n + ' de 5' }, el('div', { class: 'suave' }, 'Paso ' + n + ' de 5'),
+    el('div', { class: 'barra' }, el('span', { style: 'width:' + n * 20 + '%' })),
+    el('div', { class: 'aviso-ia', id: 'aviso-ia' }, 'Fichá usa IA de Google para entender lo que escribís. No escribas datos de pacientes.'));
+}
+// Como accion(), pero si falla se queda en el mismo paso del registro.
+function regAccion(fn) {
+  return async (ev) => {
+    const b = ev && ev.currentTarget;
+    if (b) b.disabled = true;
+    try { await fn(); } catch (e) { aviso = { texto: e.message, error: true }; if (reg && datos.registro) pasoRegistro(); else ir(vista); }
+  };
+}
+async function avanzar(paso) {
+  reg.b.paso = paso;
+  const r = await llamar('registroGuardar', reg.b);
+  reg.paso = r.paso;
+  reg.b = Object.assign({ contrato: [], reemplazos: [] }, r.borrador);
+  pasoRegistro();
+}
+function botonesDias(valor, elegir) {
+  return el('div', { class: 'opciones dias' }, datos.dias.map((d) =>
+    el('button', { type: 'button', 'data-dia': d, 'aria-pressed': String(d === valor), onclick: () => elegir(d) }, NOMBRE_DIA[d] || d)));
+}
+function botonesOpcion(lista, valor, elegir) {
+  return el('div', { class: 'opciones' }, lista.map(([v, t]) =>
+    el('button', { type: 'button', 'data-valor': v, 'aria-pressed': String(v === valor), onclick: () => elegir(v) }, t)));
+}
+
+function regPin() {
+  const a = el('input', { id: 'r-pin', type: 'password', inputMode: 'numeric', maxLength: 4, pattern: '[0-9]*', autocomplete: 'new-password' });
+  const b = el('input', { id: 'r-pin2', type: 'password', inputMode: 'numeric', maxLength: 4, pattern: '[0-9]*', autocomplete: 'new-password' });
+  pintar(progreso(1), bloqueAviso(), el('h2', null, 'Creá tu PIN'),
+    el('p', { class: 'suave' }, 'Es el que vas a usar para entrar. Tiene que ser distinto del que te dieron, y no pueden ser 4 números iguales ni seguidos (como 1111 o 1234).'),
+    el('label', { htmlFor: 'r-pin' }, 'PIN nuevo (4 números)'), a, el('label', { htmlFor: 'r-pin2' }, 'Repetilo'), b, el('br'), el('br'),
+    el('button', { class: 'grande', id: 'r-siguiente', onclick: regAccion(async () => {
+      const problema = errorPin(a.value, b.value);
+      if (problema) throw new Error(problema);
+      const r = await llamar('registroPin', a.value);
+      token = r.token; escribir(token);
+      datos = await llamar('inicio');
+      if (datos.registro && datos.registro.paso === '1') throw new Error('Tu PIN no quedó guardado en la planilla. Probá de nuevo; si sigue igual, avisale al jefe del servicio.');
+      if (!datos.registro) { $('btn-jefe').hidden = !datos.yo.admin; aviso = { texto: 'PIN guardado.' }; return seguirAlInicio(); }
+      pantallaRegistro();
+    }) }, 'Siguiente'));
+}
+
+function regVinculo() {
+  const elegir = (v) => regAccion(async () => { reg.b.vinculo = v; await avanzar('3'); });
+  pintar(progreso(2), bloqueAviso(), el('h2', null, '¿Cómo trabajás en el servicio?'),
+    el('button', { class: 'grande', onclick: elegir('CONTRATO') }, 'Tengo guardia de contrato'),
+    el('button', { class: 'grande sec', onclick: elegir('SOLO_REEMPLAZO') }, 'Solo hago reemplazos'));
+}
+
+function regGuardia() {
+  const b = reg.b;
+  const atras = el('button', { class: 'grande sec', onclick: regAccion(() => avanzar('2')) }, 'Atrás');
+  if (b.vinculo === 'SOLO_REEMPLAZO') {
+    const nodos = [progreso(3), bloqueAviso(), el('h2', null, '¿Tenés reemplazos fijos todas las semanas?')];
+    if (b.tiene_fijos !== true) {
+      nodos.push(el('button', { class: 'grande', onclick: () => { b.tiene_fijos = true; if (!b.reemplazos.length) b.reemplazos.push({ dia_semana: '', turno: '24H' }); regGuardia(); } }, 'Sí, cargarlos'),
+        el('button', { class: 'grande sec', onclick: regAccion(async () => { b.tiene_fijos = false; b.reemplazos = []; await avanzar('3v'); }) }, 'No, son variables'), atras);
+      return pintar(nodos);
+    }
+    b.reemplazos.forEach((r, i) => {
+      nodos.push(el('div', { class: 'tarjeta' }, el('b', null, 'Reemplazo fijo ' + (i + 1)),
+        el('label', null, 'Día'), botonesDias(r.dia_semana, (d) => { r.dia_semana = d; regGuardia(); }),
+        el('label', null, 'Turno'), botonesOpcion([['24H', '24 h'], ['12H_DIA', '12 h día'], ['12H_NOCHE', '12 h noche']], r.turno, (t) => { r.turno = t; regGuardia(); }),
+        b.reemplazos.length > 1 ? el('div', { style: 'margin-top:8px' }, el('button', { class: 'chico', onclick: () => { b.reemplazos.splice(i, 1); regGuardia(); } }, 'Quitar')) : null));
+    });
+    const completo = b.reemplazos.every((r) => r.dia_semana);
+    nodos.push(el('button', { class: 'chico', onclick: () => { b.reemplazos.push({ dia_semana: '', turno: '24H' }); regGuardia(); } }, '+ Agregar otro'), el('br'), el('br'),
+      el('button', { class: 'grande', id: 'r-siguiente', disabled: !completo, onclick: regAccion(() => avanzar('3v')) }, 'Siguiente'),
+      el('button', { class: 'grande sec', onclick: () => { b.tiene_fijos = null; regGuardia(); } }, 'Atrás'));
+    return pintar(nodos);
+  }
+  // Contrato: [24 h] o [12 h + 12 h]
+  const nodos = [progreso(3), bloqueAviso(), el('h2', null, 'Tu guardia de contrato'),
+    botonesOpcion([['24', '24 h'], ['12', '12 h + 12 h']], b.modo, (m) => {
+      if (m !== b.modo) b.contrato = m === '24' ? [{ dia_semana: '', turno: '24H' }] : [{ dia_semana: '', turno: '' }, { dia_semana: '', turno: '' }];
+      b.modo = m; regGuardia();
+    })];
+  if (b.modo === '24') {
+    if (!b.contrato.length) b.contrato = [{ dia_semana: '', turno: '24H' }];
+    nodos.push(el('label', null, '¿Qué día?'), botonesDias(b.contrato[0].dia_semana, (d) => { b.contrato[0] = { dia_semana: d, turno: '24H' }; regGuardia(); }));
+  } else if (b.modo === '12') {
+    while (b.contrato.length < 2) b.contrato.push({ dia_semana: '', turno: '' });
+    b.contrato.slice(0, 2).forEach((c, i) => {
+      nodos.push(el('div', { class: 'bloque' }, el('b', null, (i ? 'Segunda' : 'Primera') + ' guardia de 12 h'),
+        el('label', null, 'Día'), botonesDias(c.dia_semana, (d) => { c.dia_semana = d; regGuardia(); }),
+        el('label', null, 'Turno'), botonesOpcion([['12H_DIA', 'Día'], ['12H_NOCHE', 'Noche']], c.turno, (t) => { c.turno = t; regGuardia(); })));
+    });
+  }
+  // Además del contrato, reemplazos fijos semanales (opcional): se generan solos en el calendario.
+  const fijos = el('div', { class: 'bloque', id: 'r-fijos' }, el('b', null, 'Reemplazos fijos (opcional)'),
+    el('p', { class: 'suave', style: 'margin:4px 0 8px' }, 'Si además del contrato hacés reemplazos todas las semanas (ej.: contrato jueves + reemplazo fijo lunes), cargalos acá y se generan solos en tu calendario.'));
+  if (b.tiene_fijos === true && b.reemplazos.length) {
+    b.reemplazos.forEach((r, i) => fijos.append(el('div', { class: 'tarjeta' }, el('b', null, 'Reemplazo fijo ' + (i + 1)),
+      el('label', null, 'Día'), botonesDias(r.dia_semana, (d) => { r.dia_semana = d; regGuardia(); }),
+      el('label', null, 'Turno'), botonesOpcion([['24H', '24 h'], ['12H_DIA', '12 h día'], ['12H_NOCHE', '12 h noche']], r.turno, (t) => { r.turno = t; regGuardia(); }),
+      el('div', { style: 'margin-top:8px' }, el('button', { class: 'chico', onclick: () => { b.reemplazos.splice(i, 1); if (!b.reemplazos.length) b.tiene_fijos = false; regGuardia(); } }, 'Quitar')))));
+  }
+  fijos.append(el('button', { class: 'chico', id: 'r-agregar-fijo', onclick: () => { b.tiene_fijos = true; b.reemplazos.push({ dia_semana: '', turno: '24H' }); regGuardia(); } }, '+ Agregar reemplazo fijo'));
+  nodos.push(fijos);
+  const fijosOk = b.tiene_fijos !== true || b.reemplazos.every((r) => r.dia_semana);
+  const completo = fijosOk && ((b.modo === '24' && b.contrato[0] && b.contrato[0].dia_semana) ||
+    (b.modo === '12' && b.contrato.length >= 2 && b.contrato.slice(0, 2).every((c) => c.dia_semana && c.turno)));
+  nodos.push(el('br'), el('button', { class: 'grande', id: 'r-siguiente', disabled: !completo, onclick: regAccion(() => avanzar('3v')) }, 'Siguiente'), atras);
+  pintar(nodos);
+}
+
+function regVacaciones() {
+  const b = reg.b;
+  const nodos = [progreso(3), bloqueAviso(), el('h2', null, '¿Tenés vacaciones este mes?'), el('p', { class: 'suave' }, 'Opcional. También las podés cargar después.')];
+  if (b.tiene_vacaciones !== true) {
+    nodos.push(el('button', { class: 'grande', onclick: regAccion(async () => { b.tiene_vacaciones = false; b.vacaciones = null; await avanzar('4'); }) }, 'No'),
+      el('button', { class: 'grande sec', onclick: () => { b.tiene_vacaciones = true; regVacaciones(); } }, 'Sí, cargar las fechas'),
+      el('button', { class: 'grande sec', onclick: regAccion(() => avanzar('3')) }, 'Atrás'));
+    return pintar(nodos);
+  }
+  const v = b.vacaciones || {};
+  const desde = el('input', { id: 'r-desde', type: 'date', value: v.desde || '' });
+  const hasta = el('input', { id: 'r-hasta', type: 'date', value: v.hasta || '' });
+  nodos.push(el('label', { htmlFor: 'r-desde' }, 'Desde'), desde, el('label', { htmlFor: 'r-hasta' }, 'Hasta'), hasta, el('br'), el('br'),
+    el('button', { class: 'grande', id: 'r-siguiente', onclick: regAccion(async () => {
+      if (!desde.value || !hasta.value) throw new Error('Elegí las dos fechas.');
+      if (hasta.value < desde.value) throw new Error('La fecha "hasta" no puede ser anterior a "desde".');
+      b.vacaciones = { desde: desde.value, hasta: hasta.value };
+      await avanzar('4');
+    }) }, 'Siguiente'),
+    el('button', { class: 'grande sec', onclick: () => { b.tiene_vacaciones = null; regVacaciones(); } }, 'Atrás'));
+  pintar(nodos);
+}
+
+// --- Avisos en el celular (push), con el mail como respaldo ---
+// window.GuardiasPush lo pone la app instalable (GitHub Pages) o la demo. Sin él (app abierta desde
+// Apps Script) no se pueden activar los avisos en el celular.
+const PUSH = window.GuardiasPush || null;
+function plataforma() {
+  const ua = navigator.userAgent || '';
+  return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'ios' : /Android/.test(ua) ? 'android' : 'otro';
+}
+function instalada() {
+  if (PUSH && PUSH.instalada) return PUSH.instalada();
+  return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+}
+const svgImg = (svg, alt) => el('img', { src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg), alt: alt });
+const IMG_COMPARTIR = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 84"><rect width="120" height="84" fill="#f2f2f7"/><rect x="0" y="54" width="120" height="30" fill="#fff" stroke="#d1d1d6"/><g fill="none" stroke="#8e8e93" stroke-width="2.5" stroke-linecap="round"><path d="M14 69l6-6m-6 6l6 6"/><path d="M106 69l-6-6m6 6l-6 6"/></g><circle cx="60" cy="69" r="14" fill="#dbe7ff"/><g fill="none" stroke="#007aff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M54 66v9h12v-9"/><path d="M60 58v12"/><path d="M56 62l4-4 4 4"/></g><text x="60" y="30" font-family="Arial" font-size="12" fill="#333" text-anchor="middle">Safari, abajo</text></svg>';
+const IMG_AGREGAR = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 84"><rect width="120" height="84" fill="#f2f2f7"/><rect x="6" y="22" width="108" height="40" rx="8" fill="#fff" stroke="#d1d1d6"/><text x="12" y="39" font-family="Arial" font-size="10" fill="#111">Agregar a</text><text x="12" y="52" font-family="Arial" font-size="10" fill="#111">pantalla de inicio</text><rect x="94" y="33" width="15" height="15" rx="3.5" fill="none" stroke="#111" stroke-width="1.8"/><path d="M101.5 36.5v8M97.5 40.5h8" stroke="#111" stroke-width="1.8" stroke-linecap="round"/></svg>';
+function imgIcono() {
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 84"><rect width="120" height="84" fill="#9db8d9"/><image href="' + LOGO + '" x="42" y="12" width="36" height="36"/><text x="60" y="64" font-family="Arial" font-size="11" fill="#fff" text-anchor="middle">Fichá</text></svg>';
+}
+
+// Bloque de avisos. alCambiar() vuelve a dibujar la pantalla que lo usa.
+function bloqueAvisos(alCambiar, enPerfil) {
+  const yo = datos.yo;
+  const nodos = [];
+  const activar = (ev) => regAccion(async () => {
+    const r = await PUSH.activar();
+    await llamar('guardarPush', r.token, r.plataforma || plataforma());
+    yo.push = true;
+    datos.recordar_avisos = false;
+    try { await llamar('pushPrueba'); aviso = { texto: 'Listo: los avisos están activos. Te mandamos un aviso de prueba. ¿Te llegó?' }; }
+    catch (e) { aviso = { texto: 'Los avisos quedaron activos, pero la prueba no salió: ' + e.message, error: true }; }
+    alCambiar();
+  })(ev);
+  if (yo.push) {
+    nodos.push(el('div', { class: 'ok', id: 'push-activo' }, 'Avisos activos en este celular ✓'),
+      el('button', { class: 'chico', id: 'push-prueba', onclick: regAccion(async () => { await llamar('pushPrueba'); aviso = { texto: 'Te mandamos un aviso de prueba.' }; alCambiar(); }) }, 'Mandar un aviso de prueba'),
+      enPerfil ? el('button', { class: 'chico', onclick: regAccion(async () => { await llamar('quitarPush'); yo.push = false; aviso = { texto: 'Avisos en el celular desactivados.' }; alCambiar(); }) }, 'Desactivar') : null);
+  } else if (!yo.push_listo || !PUSH || !PUSH.soportado()) {
+    nodos.push(el('div', { class: 'regla' }, !yo.push_listo ? 'Los avisos en el celular todavía no están listos. Mientras tanto te avisamos por mail.'
+      : 'Para recibir avisos en el celular, abrí la app instalada (la de la pantalla de inicio). Mientras tanto te avisamos por mail.'));
+  } else if (plataforma() === 'ios' && !instalada()) {
+    nodos.push(el('p', { style: 'margin-top:0' }, 'En iPhone, primero agregá la app a la pantalla de inicio (desde Safari):'),
+      el('ol', { class: 'pasos-ios' },
+        el('li', null, svgImg(IMG_COMPARTIR, 'Botón Compartir de Safari'), el('span', null, el('b', null, '1. '), 'Tocá el botón ', el('b', null, 'Compartir'), ' (el cuadrado con la flecha hacia arriba).')),
+        el('li', null, svgImg(IMG_AGREGAR, 'Opción Agregar a pantalla de inicio'), el('span', null, el('b', null, '2. '), 'Bajá y tocá ', el('b', null, 'Agregar a pantalla de inicio'), '. Después, ', el('b', null, 'Agregar'), '.')),
+        el('li', null, svgImg(imgIcono(), 'Ícono de Fichá en la pantalla de inicio'), el('span', null, el('b', null, '3. '), 'Abrí ', el('b', null, 'Fichá'), ' desde ese ícono, volvé a este paso y tocá ', el('b', null, 'Activar avisos'), '.'))),
+      el('p', { class: 'suave' }, 'Necesitás iOS 16.4 o más nuevo. Lo que ya cargaste queda guardado.'),
+      PUSH.simularInstalacion ? el('button', { class: 'chico', id: 'push-simular-ios', onclick: () => { PUSH.simularInstalacion(); alCambiar(); } }, 'DEMO: simular que ya la agregué') : null);
+  } else {
+    nodos.push(el('button', { class: 'grande', id: 'push-activar', onclick: activar }, 'Activar avisos'),
+      el('p', { class: 'suave' }, 'El celular te va a preguntar si permitís notificaciones: tocá ', el('b', null, 'Permitir'), '.'));
+  }
+  return nodos;
+}
+
+function regAvisos() {
+  const b = reg.b;
+  const email = el('input', { id: 'r-email', type: 'email', value: b.email || datos.yo.email || '', placeholder: 'tu@mail.com' });
+  pintar(progreso(4), bloqueAviso(), el('h2', null, '¿Cómo te avisamos?'),
+    el('p', { class: 'suave' }, 'Te mandamos un aviso el día de cada guardia, para que la confirmes con un toque.'),
+    el('div', { class: 'tarjeta' }, bloqueAvisos(() => { b.email = email.value.trim(); regAvisos(); })),
+    el('div', { class: 'tarjeta' }, el('label', { htmlFor: 'r-email', style: 'margin-top:0' }, 'Tu mail (respaldo)'), email,
+      el('p', { class: 'suave', style: 'margin-bottom:0' }, 'Si el aviso no llega al celular, te escribimos acá.')),
+    el('button', { class: 'grande', id: 'r-siguiente', onclick: regAccion(async () => { b.email = email.value.trim(); await avanzar('5'); }) }, 'Siguiente'),
+    el('button', { class: 'grande sec', onclick: regAccion(async () => { b.email = ''; await avanzar('5'); }) }, 'Saltar este paso'),
+    el('button', { class: 'grande sec', onclick: regAccion(() => avanzar('3v')) }, 'Atrás'));
+}
+
+async function regResumen() {
+  cargando();
+  let r;
+  try { r = await llamar('registroResumen'); } catch (e) { aviso = { texto: e.message, error: true }; reg.paso = '4'; return pasoRegistro(); }
+  pintar(progreso(5), bloqueAviso(), el('h2', null, 'Revisá tus datos'),
+    el('div', { class: 'tarjeta destacado', id: 'r-resumen' }, r.resumen),
+    el('button', { class: 'grande', id: 'r-confirmar', onclick: regAccion(async () => {
+      // Tarda unos segundos: se muestra qué está haciendo, para que nadie cierre la app.
+      const pasos = ['Guardando tus datos…', 'Creando tus guardias de este mes y el siguiente…', 'Ya casi está…'];
+      const texto = el('div', { class: 'destacado', id: 'r-progreso' }, pasos[0]);
+      const barra = el('span', { style: 'width:10%;transition:width 1s linear' });
+      pintar(el('h2', null, 'Creando tus guardias…'), el('div', { class: 'tarjeta' }, texto,
+        el('div', { class: 'progreso' }, el('div', { class: 'barra' }, barra)),
+        el('p', { class: 'suave', style: 'margin-bottom:0' }, 'Puede tardar hasta medio minuto. No cierres la app.')));
+      let t = 0;
+      const reloj = setInterval(() => { t++; barra.style.width = Math.min(95, 10 + t * 4) + '%'; texto.textContent = pasos[Math.min(pasos.length - 1, Math.floor(t / 6))]; }, 1000);
+      try { await llamar('registroConfirmar'); } finally { clearInterval(reloj); }
+      if (!paquete || !paquete.meses) aplicarPaquete(await llamar('paquete'));
+      $('btn-jefe').hidden = !datos.yo.admin;
+      aviso = { texto: '¡Listo! Ya podés usar la app. Todo se puede cambiar después desde Mi perfil.' };
+      seguirAlInicio();
+    }) }, 'Confirmar'),
+    el('button', { class: 'grande sec', onclick: regAccion(() => avanzar('2')) }, 'Corregir'));
+}
+
+function ir(v) {
+  if (v !== 'mes') ocultarBarraCharla();
+  if (!datos) return arrancar(); // se cerró la sesión o todavía no hay datos: se empieza de nuevo
+  if (v === 'servicio') modoJefe = false;
+  vista = v;
+  pintarNav();
+  const pantallas = { mes: verMes, cargar: () => verCargar(datos.hoy), vacaciones: verVacaciones, deudas: verDeudas, contrato: verContrato,
+    tablero: verTablero, conflictos: verConflictos, excel: verExcel, medicos: verMedicos, ajustes: verAjustes,
+    libres: verLibres, servicio: () => (datos.yo.admin ? verServicio() : verMes()) };
+  (pantallas[v] || verMes)();
+}
+function pintarNav() {
+  const nav = $('nav');
+  nav.hidden = false;
+  $('fijo').hidden = true; // en Mi mes se carga con la charla
+  $('btn-jefe').hidden = true; // la Vista jefe ahora es la pestaña "Mi servicio"
+  const lista = modoJefe ? NAV_JEFE : NAV_MEDICO.concat(datos && datos.yo.admin ? [NAV_SERVICIO] : []);
+  nav.replaceChildren(...lista.map(([k, t]) => el('button', { class: vista === k ? 'activo' : '', onclick: () => ir(k) }, t)));
+}
+$('btn-salir').addEventListener('click', () => { $('menu-yo').hidden = true; salir(); });
+$('btn-yo').addEventListener('click', () => { const m = $('menu-yo'); m.hidden = !m.hidden; $('btn-yo').setAttribute('aria-expanded', String(!m.hidden)); });
+document.addEventListener('click', (e) => { if (!e.target.closest('.yo-caja')) { $('menu-yo').hidden = true; $('btn-yo').setAttribute('aria-expanded', 'false'); } });
+// "ANA GOMEZ" -> "AG"
+function iniciales(nombre) { return String(nombre || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p.charAt(0).toUpperCase()).join('') || '?'; }
+$('btn-cargar').addEventListener('click', () => verCargar(datos.hoy));
+$('btn-jefe').addEventListener('click', () => { modoJefe = !modoJefe; ir(modoJefe ? 'tablero' : 'mes'); });
+
+// --- Médico: Mi mes ---
+const NOMBRE_COLOR = { prevista: 'Prevista', confirmada: 'Confirmada', cubierta: 'Cubierta', reemplazo: 'Reemplazo', espera: 'Esperando', conflicto: 'Conflicto' };
+async function verMes() {
+  let d;
+  const mes = mesActual;
+  if (!(paquete && paquete.meses && mesValido(paquete.meses[mes]))) cargando();
+  try { d = await mesDelPaquete(mes); } catch (e) { return mostrarError(e); }
+  // Mientras esperaba, pudo cerrarse la sesión o cambiar de pantalla: no se dibuja nada viejo.
+  if (!datos || !token || vista !== 'mes' || mesActual !== mes) return;
+  if (!mesValido(d)) {
+    try { d = await llamar('miMes', mes); } catch (e) { return mostrarError(e); }
+    if (!datos || !token || vista !== 'mes' || mesActual !== mes) return;
+    if (!mesValido(d)) return mostrarFalla(new Error('Mi mes llegó incompleto (' + mes + ')'));
+  }
+  pintar(bloqueAviso(), el('div', { id: 'cal-caja' }, calendarioMes(conBorrador(d, charlaDe(mes)))), ...restoDelMes(d), zonaCharla(d));
+  pintarCharla(d);
+}
+
+// Calendario chico del mes: un cuadrado por día, con 5 colores (fija, reemplazo, vacaciones, licencia, a cubrir).
+const NOMBRE_CLASE = { fija: 'Guardia fija', reemplazo: 'Reemplazo', vacaciones: 'Vacaciones', licencia: 'Licencia', cubrir: 'A cubrir' };
+function clasesDelDia(dia) {
+  const hago = dia.guardias.filter((g) => g.hago !== false && !g.a_cubrir);
+  const c = [];
+  if (hago.some((g) => g.clase === 'fija')) c.push('fija');
+  else if (hago.length) c.push('reemplazo');
+  if (dia.vacaciones || dia.ausente_turno) c.push(dia.ausencia_tipo === 'licencia' ? 'licencia' : 'vacaciones');
+  if (dia.guardias.some((g) => g.a_cubrir)) c.push('cubrir');
+  return c;
+}
+// "4 fijas · 1 reemplazo · vacaciones"
+function resumenMes(d) {
+  let fijas = 0, reemplazos = 0;
+  const ausencias = new Set();
+  d.dias.forEach((dia) => {
+    const c = clasesDelDia(dia);
+    if (c.includes('fija')) fijas++;
+    if (c.includes('reemplazo')) reemplazos++;
+    if (c.includes('vacaciones')) ausencias.add('vacaciones');
+    if (c.includes('licencia')) ausencias.add('licencia');
+  });
+  const partes = [];
+  if (fijas) partes.push(fijas + (fijas === 1 ? ' fija' : ' fijas'));
+  if (reemplazos) partes.push(reemplazos + (reemplazos === 1 ? ' reemplazo' : ' reemplazos'));
+  ausencias.forEach((a) => partes.push(a));
+  return partes.join(' · ') || 'Sin guardias cargadas';
+}
+function calendarioMes(d) {
+  const primero = (new Date(d.dias[0].fecha + 'T12:00:00').getDay() + 6) % 7; // la semana empieza el lunes
+  const celdas = DIAS_CAB.map((c) => el('div', { class: 'cab' }, c));
+  for (let i = 0; i < primero; i++) celdas.push(el('div'));
+  d.dias.forEach((dia) => {
+    const c = clasesDelDia(dia);
+    const hayLibres = libresDelDia(dia.fecha).length > 0;
+    celdas.push(el('button', {
+      class: ['d2'].concat(c, dia.fecha === datos.hoy ? ['hoy'] : []).join(' '),
+      'data-fecha': dia.fecha,
+      'aria-label': 'Día ' + Number(dia.fecha.slice(8)) + (c.length ? ': ' + c.map((x) => NOMBRE_CLASE[x]).join(', ') : ''),
+      onclick: () => (charlaDe(d.mes).planB ? planBDia(d, dia) : hayLibres || dia.guardias.length > 1 ? verDia(dia.fecha) : dia.guardias.length ? irConfirmar(dia.guardias[0].id) : verCargar(dia.fecha))
+    }, String(Number(dia.fecha.slice(8)))));
+  });
+  const muestra = (clase, texto) => el('span', null, el('i', { class: 'd2 muestra ' + clase }), texto);
+  return el('div', { class: 'cal-tarjeta', id: 'calendario' },
+    el('div', { class: 'cal-tit' },
+      el('span', { class: 'cal-mes' },
+        el('button', { class: 'flecha', 'aria-label': 'Mes anterior', onclick: () => { mesActual = sumarMes(mesActual, -1); verMes(); } }, '‹'),
+        el('b', null, d.titulo),
+        el('button', { class: 'flecha', 'aria-label': 'Mes siguiente', onclick: () => { mesActual = sumarMes(mesActual, 1); verMes(); } }, '›')),
+      el('small', { id: 'cal-resumen' }, resumenMes(d))),
+    el('div', { class: 'cal cal2' }, celdas),
+    el('div', { class: 'leyenda2' }, muestra('fija', 'Fija'), muestra('reemplazo', 'Reemplazo'), muestra('vacaciones', 'Vacaciones'),
+      muestra('licencia', 'Licencia'), muestra('cubrir', 'A cubrir')));
+}
+// Lo que sigue al calendario mientras no esté el chat: hoy, lo pendiente y las guardias libres de otros.
+function restoDelMes(d) {
+  const deHoy = d.guardias.filter((g) => g.fecha === datos.hoy && g.es_hizo && g.estado !== 'ANULADA');
+  const fichada = (g) => /^CONFIRMADA/.test(g.estado) && !g.control_pendiente;
+  const tarjetaHoy = deHoy.length ? el('div', { class: 'tarjeta hoy-tarjeta', id: 'mes-hoy' }, deHoy.map((g) => el('div', { class: 'hoy-fila' },
+    el('div', { class: 'destacado' }, 'Hoy · Guardia ' + g.turno_nombre),
+    fichada(g) ? el('div', { class: 'fichada' }, 'Fichada ✓')
+      : g.control_pendiente ? el('button', { class: 'grande', id: 'btn-fiche', onclick: () => enFondo('responderControl', [g.id, 'SI'], { cambio: previsto.respondido(g), texto: 'Fichada ✓', ir: 'mes' }) }, 'Fiché')
+      : g.puede_hago_yo && !g.debe_responder ? el('button', { class: 'grande', id: 'btn-fiche', onclick: () => enFondo('hagoYo', [g.id], { cambio: previsto.confirmar(g), texto: 'Fichada ✓', ir: 'mes' }) }, 'Fiché')
+      : g.debe_responder && g.es_hizo && g.estado !== 'EN_CONFLICTO' ? el('button', { class: 'grande', id: 'btn-fiche', onclick: () => enFondo('responder', [g.id, true], { cambio: previsto.respondido(g), texto: 'Fichada ✓', ir: 'mes' }) }, 'Fiché')
+      : el('button', { class: 'grande sec', onclick: () => irConfirmar(g.id) }, 'Abrir')))) : null;
+  const pendientes = d.pendientes.filter((g) => !deHoy.some((h) => h.id === g.id));
+  const libres = libresParaMi().length;
+  return [
+    tarjetaHoy,
+    pendientes.length ? el('button', { class: 'linea', id: 'btn-pendientes', onclick: () => verListaMes('para responder', pendientes) }, '🔔 ' + pendientes.length + ' para responder →') : null,
+    libres ? el('button', { class: 'linea libres', id: 'btn-libres', onclick: () => ir('libres') }, '⚡ ' + libres + (libres === 1 ? ' guardia libre de un compañero' : ' guardias libres de compañeros') + ' →') : null,
+    esSolo() ? el('button', { class: 'grande', id: 'btn-cargar-reemplazo', onclick: () => verCargar(datos.hoy) }, '+ Cargar guardia') : null
+  ];
+}
+// --- Charla del mes: el médico cuenta y Fichá completa el calendario. Nada se guarda hasta "Confirmar". ---
+// El borrador vive en el celular (por médico y por mes) y viaja al servidor en cada mensaje.
+const claveCharla = (mes) => 'ficha_charla_' + (datos && datos.yo.id) + '_' + mes;
+function charlaDe(mes) {
+  try { const x = JSON.parse(localStorage.getItem(claveCharla(mes)) || 'null'); if (x && x.mes === mes) return x; } catch (e) {}
+  return { mes: mes, charla: null, historial: [], botones: [], planB: false };
+}
+function guardarCharla(x) { try { localStorage.setItem(claveCharla(x.mes), JSON.stringify(x)); } catch (e) {} }
+function olvidarCharla(mes) { try { localStorage.removeItem(claveCharla(mes)); } catch (e) {} }
+
+// El calendario muestra en vivo lo del borrador, encima de lo guardado.
+function conBorrador(d, estado) {
+  const cambios = (estado.charla && estado.charla.cambios) || [];
+  if (!cambios.length) return d;
+  const x = JSON.parse(JSON.stringify(d));
+  const dia = (f) => x.dias.find((y) => y.fecha === f);
+  const fijasMias = (y) => y.guardias.filter((g) => g.clase === 'fija' && g.hago !== false);
+  const nombreDia = (f) => ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'][new Date(f + 'T12:00:00').getDay()];
+  cambios.forEach((c) => {
+    if (c.tipo === 'reemplazo' && dia(c.fecha)) dia(c.fecha).guardias.push({ id: c.id, clase: 'reemplazo', hago: true, borrador: true });
+    if (c.tipo === 'libre' && dia(c.fecha)) fijasMias(dia(c.fecha)).forEach((g) => { g.a_cubrir = true; });
+    if (c.tipo === 'cambiado' && dia(c.fecha)) fijasMias(dia(c.fecha)).forEach((g) => { g.hago = false; });
+    if (c.tipo === 'vacaciones' || c.tipo === 'licencia') {
+      x.dias.filter((y) => y.fecha >= c.desde && y.fecha <= c.hasta).forEach((y) => {
+        y.vacaciones = true; y.ausencia_tipo = c.tipo;
+        fijasMias(y).forEach((g) => { if (y.fecha >= datos.hoy) g.a_cubrir = true; });
+        y.guardias = y.guardias.filter((g) => !g.borrador);
+      });
+    }
+    if (c.tipo === 'quitar' && c.clase === 'guardia' && dia(c.fecha)) dia(c.fecha).guardias = dia(c.fecha).guardias.filter((g) => g.id !== c.ref);
+    if (c.tipo === 'quitar' && c.clase === 'ausencia') {
+      x.dias.filter((y) => y.fecha >= c.desde && y.fecha <= c.hasta).forEach((y) => { y.vacaciones = false; y.ausente_turno = ''; y.ausencia_tipo = ''; y.guardias.forEach((g) => { g.a_cubrir = false; }); });
+    }
+    if (c.tipo === 'fijas') {
+      x.dias.filter((y) => y.fecha >= datos.hoy).forEach((y) => {
+        y.guardias = y.guardias.filter((g) => !(g.clase === 'fija' && g.hago !== false));
+        if (c.filas.some((f) => f.dia_semana === nombreDia(y.fecha))) y.guardias.push({ id: c.id, clase: 'fija', hago: true, borrador: true });
+      });
+    }
+    if (c.tipo === 'fijas_fechas') c.fechas.forEach((f) => { if (dia(f)) dia(f).guardias.push({ id: c.id, clase: 'fija', hago: true, borrador: true }); });
+  });
+  return x;
+}
+
+// Micrófono propio solo donde el dictado del navegador anda bien (Chrome en Android). En iPhone se usa el del teclado.
+const DICTADO = (() => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const ua = navigator.userAgent;
+  return SR && /Android/.test(ua) && /Chrome\//.test(ua) && !/EdgA|SamsungBrowser|OPR|Firefox|wv\)/.test(ua) ? SR : null;
+})();
+
+function zonaCharla(d) {
+  return el('div', { id: 'charla', class: 'charla' },
+    el('div', { id: 'charla-mensajes', class: 'mensajes', 'aria-live': 'polite' }),
+    el('div', { id: 'charla-botones', class: 'sugerencias' }));
+}
+// La barra de abajo (texto + micrófono) va fija, fuera del contenido.
+function barraCharla(mes) {
+  let barra = $('barra-charla');
+  if (!barra) {
+    barra = el('form', { id: 'barra-charla', class: 'barra-charla', autocomplete: 'off' },
+      el('input', { id: 'charla-texto', type: 'text', placeholder: 'Contale a Fichá tus guardias…', 'aria-label': 'Contale a Fichá tus guardias', enterkeyhint: 'send' }),
+      el('button', { id: 'charla-enviar', type: 'submit', class: 'redondo', 'aria-label': 'Enviar' }));
+    document.body.appendChild(barra);
+    const texto = barra.querySelector('#charla-texto');
+    const boton = barra.querySelector('#charla-enviar');
+    const icono = () => {
+      const conTexto = texto.value.trim().length > 0;
+      boton.replaceChildren(svgIcono(conTexto || !DICTADO ? 'enviar' : 'micro'));
+      boton.setAttribute('aria-label', conTexto || !DICTADO ? 'Enviar' : 'Dictar');
+    };
+    texto.addEventListener('input', icono);
+    texto.addEventListener('focus', () => document.body.classList.add('escribiendo'));
+    texto.addEventListener('blur', () => setTimeout(() => document.body.classList.remove('escribiendo'), 150));
+    barra.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const t = texto.value.trim();
+      if (!t && DICTADO) return dictar(texto, icono);
+      if (!t) return;
+      texto.value = '';
+      icono();
+      enviarCharla(mesActual, { texto: t }, t);
+    });
+    icono();
+  }
+  barra.hidden = false;
+  return barra;
+}
+function ocultarBarraCharla() { const b = $('barra-charla'); if (b) b.hidden = true; document.body.classList.remove('escribiendo'); }
+function svgIcono(tipo) {
+  const svg = tipo === 'micro'
+    ? '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" fill="#FACC15"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0" stroke="#FACC15" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M12 18v4" stroke="#FACC15" stroke-width="2" stroke-linecap="round"/></svg>'
+    : '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22"><path d="M4 12l16-8-6 16-2-6-8-2z" fill="#FACC15"/></svg>';
+  return el('img', { src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg), alt: '' });
+}
+function dictar(texto, icono) {
+  try {
+    const r = new DICTADO();
+    r.lang = 'es-AR';
+    r.interimResults = true;
+    $('charla-enviar').classList.add('escuchando');
+    r.onresult = (e) => { texto.value = Array.from(e.results).map((x) => x[0].transcript).join(' '); icono(); };
+    r.onend = () => { $('charla-enviar').classList.remove('escuchando'); if (texto.value.trim()) $('barra-charla').requestSubmit(); };
+    r.onerror = () => { $('charla-enviar').classList.remove('escuchando'); };
+    r.start();
+  } catch (e) { /* sin dictado: escribe */ }
+}
+
+function pintarCharla(d) {
+  const caja = $('charla-mensajes');
+  if (!caja) return;
+  const estado = charlaDe(d.mes);
+  const nombre = nombreMesLargo(d.mes).split(' ')[0];
+  barraCharla(d.mes);
+  if (!estado.historial.length) {
+    if (!d.confirmado && !d.cerrado) {
+      // Todavía no cargó nada: el aviso del día 25 y el botón grande.
+      caja.replaceChildren(
+        el('div', { class: 'aviso-25' }, el('b', null, '🔔 Fichá'), el('span', null, 'Cargá tus guardias de ' + nombre.toLowerCase() + ': tus fijas y, hasta fin de mes, reemplazos, vacaciones o licencias.')),
+        el('button', { class: 'grande', id: 'btn-cargar-mes', onclick: () => enviarCharla(d.mes, { inicio: true }, null) }, 'Cargá tus guardias de ' + nombre.toLowerCase()));
+      $('charla-botones').replaceChildren();
+      return;
+    }
+    caja.replaceChildren(el('div', { class: 'burbuja ficha' }, d.cerrado ? capitalLetra(nombre) + ' ya cerró.' : capitalLetra(nombre) + ' confirmado ✓. Si algo cambia, contame.'));
+    $('charla-botones').replaceChildren();
+    return;
+  }
+  caja.replaceChildren(...estado.historial.map((m) => el('div', { class: 'burbuja ' + (m.de === 'yo' ? 'yo' : 'ficha') }, m.texto)));
+  $('charla-botones').replaceChildren(...(estado.botones || []).map((b) => el('button', {
+    class: b.valor === '__confirmar' ? 'sugerencia confirmar' : 'sugerencia',
+    onclick: () => (b.valor === '__confirmar' ? confirmarCharla(d.mes) : String(b.valor).startsWith('__dia:') ? tocarPlanB(d.mes, b) : enviarCharla(d.mes, { boton: b.valor }, b.texto))
+  }, b.texto)));
+  bajarAlFinal();
+}
+
+// Lo último de la charla queda a la vista, arriba de la barra de texto (no debajo).
+function bajarAlFinal() {
+  const fin = $('charla-botones');
+  if (fin) fin.scrollIntoView({ block: 'end' });
+}
+let charlaOcupada = false;
+async function enviarCharla(mes, entrada, textoYo) {
+  if (charlaOcupada) return;
+  const estado = charlaDe(mes);
+  if (textoYo) estado.historial.push({ de: 'yo', texto: textoYo });
+  estado.botones = [];
+  guardarCharla(estado);
+  charlaOcupada = true;
+  repintarCharla(mes, true);
+  let r;
+  try {
+    r = await llamar('charla', estado.charla, entrada, mes);
+  } catch (e) {
+    charlaOcupada = false;
+    estado.historial.push({ de: 'ficha', texto: 'No me pude conectar. Probá de nuevo.' });
+    guardarCharla(estado);
+    return repintarCharla(mes);
+  }
+  charlaOcupada = false;
+  aplicarRespuestaCharla(estado, r);
+  repintarCharla(mes);
+}
+function aplicarRespuestaCharla(estado, r) {
+  estado.charla = r.charla;
+  (r.mensajes || []).forEach((t) => estado.historial.push({ de: 'ficha', texto: t }));
+  estado.historial = estado.historial.slice(-40);
+  estado.botones = r.botones || [];
+  if (r.plan_b) estado.planB = true;
+  else if (r.mensajes && r.mensajes.length) estado.planB = false;
+  guardarCharla(estado);
+}
+async function confirmarCharla(mes) {
+  if (charlaOcupada) return;
+  const estado = charlaDe(mes);
+  estado.historial.push({ de: 'yo', texto: (estado.botones.find((b) => b.valor === '__confirmar') || {}).texto || 'Confirmar' });
+  estado.botones = [];
+  guardarCharla(estado);
+  charlaOcupada = true;
+  repintarCharla(mes, true);
+  let r;
+  try { r = await llamar('confirmarMes', estado.charla, mes); } catch (e) {
+    charlaOcupada = false;
+    estado.historial.push({ de: 'ficha', texto: e.message });
+    estado.botones = [{ texto: 'Probar de nuevo', valor: '__confirmar' }];
+    guardarCharla(estado);
+    return repintarCharla(mes);
+  }
+  charlaOcupada = false;
+  aplicarRespuestaCharla(estado, r);
+  repintarCharla(mes);
+}
+// Redibuja el calendario (con el borrador) y el chat, sin mover la pantalla.
+function repintarCharla(mes, pensando) {
+  if (vista !== 'mes' || mesActual !== mes) return;
+  const d = paquete && paquete.meses && paquete.meses[mes];
+  if (!mesValido(d)) return;
+  const caja = $('cal-caja');
+  if (caja) caja.replaceChildren(calendarioMes(conBorrador(d, charlaDe(mes))));
+  pintarCharla(d);
+  if (pensando) {
+    $('charla-mensajes').appendChild(el('div', { class: 'burbuja ficha pensando', id: 'charla-pensando' }, '…'));
+    bajarAlFinal();
+  }
+}
+
+// Plan B: sin Gemini, se toca el día y se elige con botones.
+function planBDia(d, dia) {
+  const estado = charlaDe(d.mes);
+  const n = Number(dia.fecha.slice(8));
+  const fija = dia.guardias.some((g) => g.clase === 'fija' && g.hago !== false && !g.a_cubrir);
+  estado.historial.push({ de: 'ficha', texto: '¿Qué es el ' + n + '?' });
+  estado.botones = [
+    fija ? { texto: 'No la hago', valor: '__dia:' + dia.fecha + ':libre' } : { texto: 'Reemplazo', valor: '__dia:' + dia.fecha + ':reemplazo' },
+    { texto: 'Vacaciones', valor: '__dia:' + dia.fecha + ':vacaciones' },
+    { texto: 'Licencia', valor: '__dia:' + dia.fecha + ':licencia' }];
+  guardarCharla(estado);
+  repintarCharla(d.mes);
+}
+async function tocarPlanB(mes, b) {
+  if (charlaOcupada) return;
+  const [, fecha, tipo] = String(b.valor).split(':');
+  const estado = charlaDe(mes);
+  estado.historial.push({ de: 'yo', texto: b.texto });
+  estado.botones = [];
+  guardarCharla(estado);
+  charlaOcupada = true;
+  repintarCharla(mes, true);
+  try {
+    const r = await llamar('charlaDia', estado.charla, fecha, tipo, mes);
+    aplicarRespuestaCharla(estado, r);
+  } catch (e) { estado.historial.push({ de: 'ficha', texto: e.message }); guardarCharla(estado); }
+  charlaOcupada = false;
+  repintarCharla(mes);
+}
+
+// Lista de las guardias del mes que se abrió desde "Mi mes" (fijas, reemplazos o para responder).
+function verListaMes(titulo, lista) {
+  vista = 'lista';
+  pintarNav();
+  pintar(bloqueAviso(), el('h2', null, capitalLetra(titulo) + ' · ' + nombreMesLargo(mesActual)),
+    lista.length ? lista.map((g) => filaGuardia(g)) : el('div', { class: 'tarjeta suave' }, 'No hay.'),
+    el('button', { class: 'grande sec', onclick: () => ir('mes') }, 'Volver'));
+}
+const capitalLetra = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+function textoCobertura(g) {
+  if (g.libre_ajena) return 'Guardia libre que tomaste';
+  if (g.es_titular && g.en_bolsa) return 'En la bolsa de guardias libres';
+  if (g.es_titular && g.hizo && !g.es_hizo) return 'Cubierta por ' + g.hizo;
+  if (g.es_hizo && g.titular && !g.es_titular) return 'Cubrís a ' + g.titular;
+  if (g.es_hizo && !g.titular) return 'Puesto vacante';
+  if (g.es_titular && !g.hizo) return 'Sin cubrir';
+  return '';
+}
+// Cada guardia con su menú, según el estado y si el mes está abierto.
+function filaGuardia(g) {
+  return el('div', { class: 'tarjeta', 'data-guardia': g.id },
+    el('b', null, fechaLinda(g.fecha) + ' · ' + g.turno_nombre),
+    el('div', { class: 'suave' }, [ESTADOS[g.estado] || g.estado, textoCobertura(g)].filter(Boolean).join(' · ')),
+    g.reclamo ? el('div', null, el('span', { class: 'marca' }, 'reclamo mes anterior')) : null,
+    el('div', { style: 'margin-top:8px' }, botonesMenu(g)));
+}
+function botonesMenu(g) {
+  const b = [];
+  if (g.deshacer_min) b.push(botonDeshacer(g.id), el('span', { class: 'suave', style: 'margin-right:6px' }, 'quedan ' + g.deshacer_min + ' min'));
+  if (g.debe_responder || g.puede_hago_yo || g.puede_cubrir || g.control_pendiente) b.push(el('button', { class: 'chico', onclick: () => irConfirmar(g.id) }, 'Abrir'));
+  if (g.acciones.includes('editar')) b.push(el('button', { class: 'chico', onclick: () => pintarEditar(g) }, 'Editar'));
+  if (g.acciones.includes('desmarcar')) b.push(el('button', { class: 'chico', onclick: () => enFondo('desmarcarGuardia', [g.id], { cambio: previsto.desmarcar(g), texto: 'Guardia desmarcada.', ir: 'mes' }) }, 'Desmarcar'));
+  if (g.acciones.includes('anular')) b.push(el('button', { class: 'chico', onclick: () => enFondo('anularGuardia', [g.id], { cambio: previsto.quitar(g), texto: 'Guardia anulada.', ir: 'mes' }) }, 'Anular'));
+  return b;
+}
+
+// --- Médico: Confirmar guardia ---
+async function irConfirmar(id) {
+  vista = 'guardia';
+  pintarNav();
+  let g = null;
+  Object.values((paquete && paquete.meses) || {}).forEach((m) => (m.guardias || []).forEach((x) => { if (String(x.id) === String(id)) g = x; }));
+  if (!g) {
+    cargando();
+    try { g = await llamar('guardia', id); } catch (e) { aviso = { texto: e.message, error: true }; return ir('mes'); }
+  }
+  pintarConfirmar(g);
+}
+function resumenGuardia(g) {
+  return el('div', { class: 'tarjeta' },
+    el('div', { class: 'destacado' }, fechaLinda(g.fecha) + ' · ' + g.turno_nombre),
+    el('div', null, g.categoria === 'NO_HABIL' ? 'No hábil' : 'Hábil', ' · ', ESTADOS[g.estado] || g.estado),
+    textoCobertura(g) ? el('div', { class: 'suave' }, textoCobertura(g)) : null,
+    g.reclamo ? el('div', null, el('span', { class: 'marca' }, 'reclamo mes anterior: se cobra con ' + g.mes_facturacion)) : null);
+}
+function pintarConfirmar(g) {
+  // Al tocar, Mi mes cambia al instante y se guarda de fondo; el "Deshacer" aparece cuando el servidor confirma.
+  const deFondo = (metodo, args, texto, cambio) => () => enFondo(metodo, args, { cambio: cambio, texto: texto, ir: 'mes',
+    listo: (r) => { if (r && r.deshacer_min) { aviso = { texto: texto, deshacer: r.id }; } } });
+  const nodos = [bloqueAviso(), resumenGuardia(g)];
+  if (g.referencia) {
+    nodos.push(el('div', { class: 'regla' }, 'Guardia de referencia: ' + nombreMesLargo(g.fecha.slice(0, 7)) + ' se maneja a mano, acá no se ficha.'));
+    nodos.push(el('button', { class: 'grande sec', onclick: () => ir('mes') }, 'Volver'));
+    return pintar(nodos);
+  }
+  if (g.control_pendiente) {
+    const responder = (r, t) => deFondo('responderControl', [g.id, r], t, previsto.respondido(g));
+    nodos.push(el('h3', null, '¿Hiciste la guardia de hoy?'));
+    nodos.push(el('button', { class: 'grande', onclick: responder('SI', 'Anotado.') }, 'Sí'));
+    nodos.push(el('button', { class: 'grande sec', onclick: () => pintarControlCubierta(g) }, 'No, me cubrió alguien'));
+    nodos.push(el('button', { class: 'grande peligro', onclick: responder('NO_SE_HIZO', 'Anotado. Queda el ajuste para el mes siguiente.') }, 'No se hizo'));
+    nodos.push(el('button', { class: 'grande sec', onclick: () => ir('mes') }, 'Volver'));
+    return pintar(nodos);
+  }
+  if (g.cerrado && !g.estado.startsWith('CONFIRMADA')) nodos.push(el('div', { class: 'regla' }, 'Este mes ya cerró: si confirmás ahora, se cobra con el cierre siguiente como "reclamo mes anterior".'));
+  if (g.debe_responder) {
+    const texto = g.estado === 'EN_CONFLICTO' ? '¿Se hizo esta cobertura?' : g.es_hizo ? '¿Confirmás que hacés esta guardia?' : '¿Te cubren esta guardia?';
+    nodos.push(el('h3', null, texto));
+    nodos.push(el('button', { class: 'grande', onclick: deFondo('responder', [g.id, true], 'Anotado.', previsto.respondido(g)) }, 'Sí'));
+    nodos.push(el('button', { class: 'grande peligro', onclick: deFondo('responder', [g.id, false], 'Anotado.', previsto.respondido(g)) }, 'No'));
+  }
+  // Si le están preguntando algo, solo Sí o No. En un conflicto sí puede cambiar quién la hizo.
+  const soloResponder = g.debe_responder && g.estado !== 'EN_CONFLICTO';
+  if (g.puede_hago_yo && !soloResponder && g.anticipable && g.futura) {
+    nodos.push(el('button', { class: 'grande', id: 'btn-adelantado', onclick: deFondo('hagoYo', [g.id], 'Confirmada por adelantado.', previsto.confirmar(g)) }, 'Fichar por adelantado'));
+    nodos.push(el('div', { class: 'regla', id: 'linea-adelantado' }, 'Entra en el Excel de este mes. Si no la hacés, se descuenta el mes que viene.'));
+  } else if (g.puede_hago_yo && !soloResponder) nodos.push(el('button', { class: 'grande', onclick: deFondo('hagoYo', [g.id], 'Guardia confirmada.', previsto.confirmar(g)) }, 'La hago yo'));
+  if (g.puede_cubrir && !soloResponder) nodos.push(el('button', { class: 'grande sec', onclick: () => pintarMeCubre(g) }, 'Me cubre…'));
+  if (g.puede_liberar && !soloResponder) nodos.push(el('button', { class: 'grande sec', id: 'btn-liberar', onclick: () => pintarLiberar(g) }, 'Liberar (la pongo en la bolsa)'));
+  if (g.en_bolsa && g.es_titular) nodos.push(el('div', { class: 'regla' }, 'Esta guardia está en la bolsa de guardias libres: el primero que la tome la hace.'));
+  if (g.puede_recuperar) nodos.push(el('button', { class: 'grande sec', id: 'btn-recuperar', onclick: deFondo('tomarLibre', [g.id], 'Listo: la guardia volvió a ser tuya.', previsto.desmarcar(g)) }, 'La hago yo (sacarla de la bolsa)'));
+  nodos.push(el('div', { style: 'margin:10px 0' }, botonesMenu(Object.assign({}, g, { debe_responder: false, puede_hago_yo: false, puede_cubrir: false }))));
+  // Si ese día le queda horario (por ej., contrato de 12 h de día), se ofrece cargar un reemplazo en el otro turno.
+  if (!g.cerrado && !antesDeLaApp(g.fecha) && turnosLibres(g.fecha).length) {
+    nodos.push(el('button', { class: 'grande sec', id: 'btn-cargar-ese-dia', onclick: () => verCargar(g.fecha) }, 'Cargar un reemplazo ese día'));
+  }
+  if (!g.acciones.length && g.cerrado) nodos.push(el('div', { class: 'regla' }, 'Este mes ya cerró y no se puede editar. Lo que falte, cargalo como "reclamo mes anterior" con + Cargar guardia.'));
+  nodos.push(el('button', { class: 'grande sec', onclick: () => ir('mes') }, 'Volver'));
+  pintar(nodos);
+}
+// Cambio personal: la guardia sale a la bolsa y el titular elige quién le paga a quien la tome.
+function pintarLiberar(g, parte) {
+  if (g.turno === '24H' && parte === undefined) {
+    return pintar(bloqueAviso(), resumenGuardia(g), el('h3', null, '¿Qué liberás?'),
+      el('button', { class: 'grande', id: 'liberar-24', onclick: () => pintarLiberar(g, '') }, 'Las 24 h'),
+      el('button', { class: 'grande sec', id: 'liberar-dia', onclick: () => pintarLiberar(g, '12H_DIA') }, 'Solo el día (12 h)'),
+      el('button', { class: 'grande sec', id: 'liberar-noche', onclick: () => pintarLiberar(g, '12H_NOCHE') }, 'Solo la noche (12 h)'),
+      el('p', { class: 'suave' }, 'Cada mitad liberada es una guardia libre aparte. La otra mitad la seguís haciendo vos.'),
+      el('button', { class: 'grande sec', onclick: () => irConfirmar(g.id) }, 'Volver'));
+  }
+  const queParte = parte ? 'el turno ' + (parte === '12H_DIA' ? 'de día' : 'de noche') + ' (12 h) de ' : '';
+  const liberar = (tipo) => () => enFondo('liberarGuardia', [g.id, tipo, parte || ''], { cambio: parte ? null : previsto.liberar(g), ir: 'mes',
+    texto: 'Listo: ' + (queParte || 'tu guardia del ') + (queParte ? 'tu guardia del ' : '') + fechaLinda(g.fecha) + ' está en la bolsa. Te avisamos cuando alguien la tome.' });
+  pintar(bloqueAviso(), resumenGuardia(g), el('h3', null, '¿Quién le paga a quien la tome?'),
+    el('button', { class: 'grande', id: 'liberar-hospital', onclick: liberar('REEMPLAZO_HOSPITAL') }, 'El hospital'),
+    el('button', { class: 'grande sec', id: 'liberar-yo', onclick: liberar('COBERTURA_COMPANERO') }, 'Yo (le pago a quien la tome)'),
+    el('p', { class: 'suave' }, 'Les llega un aviso a todos. Mientras nadie la tome, la podés volver a hacer vos.'),
+    el('button', { class: 'grande sec', onclick: () => irConfirmar(g.id) }, 'Volver'));
+}
+
+// --- Guardias libres: las ve todo el servicio. Nunca dicen quién se ausenta. ---
+// Si otro la tomó antes, se avisa y se quita la marca del calendario.
+const tomar = (l) => () => enFondo('tomarLibre', [l.id], { cambio: previsto.tomar(l), ir: 'mes',
+  texto: l.mia ? 'Listo: la guardia volvió a ser tuya.' : 'Es tuya: ' + l.dia + ' ' + fechaLinda(l.fecha) + ', ' + l.turno + '. Ese día la fichás como cualquier reemplazo.',
+  alFallar: (e) => {
+    if (!/ya la tomó|ya no está libre/i.test(e.message)) return;
+    if (paquete) {
+      paquete.libres = (paquete.libres || []).filter((x) => String(x.id) !== String(l.id));
+      Object.values(paquete.meses || {}).forEach((m) => { if (m.libres) m.libres = Math.max(0, m.libres - 1); });
+    }
+    aviso = { texto: 'Ya la tomó un compañero.', error: true };
+  } });
+// Guardias libres de un día que no son mías (las que puedo tomar y las que no, con el motivo).
+function libresDelDia(fecha) {
+  return ((paquete && paquete.libres) || []).filter((l) => l.fecha === fecha && !l.mia && (l.puede_tomar || l.no_puede));
+}
+const DIA_SEMANA = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+// Tarjeta del día: cada guardia es un puesto distinto. Mis guardias (con Fichar y su menú), aparte las guardias
+// libres de otros puestos (con "La tomo"), y siempre "+ Cargar guardia" si me queda horario.
+function verDia(fecha) {
+  vista = 'dia';
+  pintarNav();
+  const mes = paquete && paquete.meses && paquete.meses[fecha.slice(0, 7)];
+  const mias = ((mes && mes.guardias) || []).filter((g) => g.fecha === fecha);
+  const libres = libresDelDia(fecha);
+  const fichar = (g) => {
+    if (!g.puede_hago_yo || g.debe_responder || g.control_pendiente) return null;
+    const adelantada = g.anticipable && g.futura;
+    return [el('button', { class: 'grande', 'data-fichar': g.id, style: 'margin:10px 0 6px',
+      onclick: () => enFondo('hagoYo', [g.id], { cambio: previsto.confirmar(g), texto: adelantada ? 'Confirmada por adelantado.' : 'Guardia confirmada.', ir: 'mes' }) },
+      adelantada ? 'Fichar por adelantado' : 'Fichar'),
+      adelantada ? el('div', { class: 'regla' }, 'Entra en el Excel de este mes. Si no la hacés, se descuenta el mes que viene.') : null];
+  };
+  const nodos = [bloqueAviso(), el('h2', null, DIA_SEMANA[new Date(fecha + 'T12:00:00').getDay()] + ' ' + fechaLinda(fecha))];
+  nodos.push(el('h3', null, 'Mis guardias'));
+  if (mias.length) {
+    mias.forEach((g) => nodos.push(el('div', { class: 'tarjeta', 'data-guardia': g.id },
+      el('b', null, g.turno_nombre + ' · ' + (g.tipo === 'CONTRATO' ? 'Contrato' : 'Reemplazo')),
+      el('div', { class: 'suave' }, [ESTADOS[g.estado] || g.estado, textoCobertura(g)].filter(Boolean).join(' · ')),
+      fichar(g),
+      el('button', { class: 'chico', style: 'margin-top:8px', onclick: () => irConfirmar(g.id) }, 'Abrir (más opciones)'))));
+  } else nodos.push(el('div', { class: 'tarjeta suave' }, 'Ese día no tenés guardias cargadas.'));
+  const cerrado = mes && mes.cerrado;
+  if (!antesDeLaApp(fecha) && turnosLibres(fecha).length) {
+    nodos.push(el('button', { class: 'grande sec', id: 'btn-dia-cargar', onclick: () => verCargar(fecha) }, '+ Cargar guardia'));
+    if (cerrado) nodos.push(el('div', { class: 'suave' }, 'El mes ya cerró: lo que cargues entra como "reclamo mes anterior".'));
+  } else if (!antesDeLaApp(fecha)) nodos.push(el('div', { class: 'regla' }, porQueNoHayTurno(fecha)));
+  if (libres.length) {
+    nodos.push(el('h3', null, 'Guardias libres de ese día'),
+      el('p', { class: 'suave', style: 'margin-top:0' }, 'Son de otros puestos: no te impiden cargar la tuya.'));
+    libres.forEach((l) => nodos.push(el('div', { class: 'tarjeta', 'data-libre': l.id, style: 'border:2px solid #FFD23F' },
+      el('div', { class: 'destacado' }, etiquetaLibre(l)),
+      el('b', null, l.turno + ' · ' + (l.categoria === 'no hábil' ? 'No hábil' : 'Hábil')),
+      el('div', null, l.paga),
+      l.puede_tomar ? el('button', { class: 'grande', style: 'margin:10px 0 0', onclick: tomar(l) }, 'La tomo')
+        : el('div', { class: 'regla', style: 'margin:10px 0 0' }, 'No podés tomarla: ' + l.no_puede.replace(/^Ese día /, '').replace(/\.$/, '') + ' ese día.'))));
+  }
+  nodos.push(el('button', { class: 'grande sec', onclick: () => ir('mes') }, 'Volver'));
+  pintar(nodos);
+}
+async function verLibres() {
+  let lista;
+  if (!paquete || !paquete.libres) cargando();
+  try { lista = await delPaquete('libres', 'libres'); } catch (e) { return mostrarError(e); }
+  pintar(bloqueAviso(), el('h2', null, 'Guardias libres (' + lista.length + ')'),
+    el('p', { class: 'suave' }, 'El primero que toca "La tomo" se la queda. Queda en tu mes y ese día la fichás como cualquier reemplazo.'),
+    lista.length ? lista.map((l) => el('div', { class: 'tarjeta', 'data-libre': l.id },
+      el('div', { class: 'destacado' }, l.dia.charAt(0).toUpperCase() + l.dia.slice(1) + ' ' + fechaLinda(l.fecha) + ' · ' + etiquetaLibre(l)),
+      el('div', null, l.turno + ' · ' + l.categoria),
+      el('div', { class: 'suave' }, l.paga + (l.mia ? ' · es tuya, la liberaste vos' : '')),
+      l.puede_tomar ? el('button', { class: 'grande', style: 'margin:10px 0 0', onclick: tomar(l) }, l.mia ? 'La hago yo' : 'La tomo')
+        : l.no_puede ? el('div', { class: 'regla', style: 'margin:10px 0 0' }, l.no_puede) : null))
+      : el('div', { class: 'tarjeta suave' }, 'No hay guardias libres.'),
+    el('button', { class: 'grande sec', onclick: () => ir('mes') }, 'Volver'));
+}
+
+function tablaVelocidad() {
+  let l = [];
+  try { l = JSON.parse(localStorage.getItem(CLAVE_MEDIDAS) || '[]'); } catch (e) {}
+  if (!l.length) return el('div', { class: 'suave' }, 'Todavía no hay mediciones.');
+  const por = {};
+  l.forEach((x) => { (por[x.m] = por[x.m] || []).push(x); });
+  return [el('div', { class: 'suave', style: 'margin-bottom:6px' }, 'Las pantallas se arman desde la memoria del celular. Esto es lo que tarda guardar o actualizar con Google, de fondo (promedio; entre paréntesis, la parte del servidor).')]
+    .concat(Object.keys(por).sort().map((k) => {
+      const xs = por[k];
+      const prom = (f) => Math.round(xs.reduce((a, x) => a + x[f], 0) / xs.length);
+      return el('div', { class: 'fila' }, el('span', null, k), el('span', null, (prom('t') / 1000).toFixed(1) + ' s (' + (prom('s') / 1000).toFixed(1) + ' s) · ' + xs.length + '×'));
+    }));
+}
+
+// --- Jefe: Mi servicio. Solo para mirar: nunca pide aprobaciones. ---
+async function verServicio() {
+  cargando();
+  let d;
+  try { d = await llamar('servicio'); } catch (e) { return mostrarError(e); }
+  const vacio = (t) => el('div', { class: 'suave' }, t);
+  const herramienta = (v, t) => el('button', { class: 'grande sec', onclick: () => { modoJefe = true; ir(v); } }, t);
+  const ROJO = 'background:#f6c1bd;color:#8a1c16';
+  const puesto = (x) => x.libre
+    ? el('span', { class: 'marca' + (x.urgente ? ' urgente' : ' libre'), style: x.urgente ? ROJO : 'background:#FFD23F' }, (x.turno === '24H' ? '24 h · ' : '') + 'LIBRE' + (x.titular ? ' (de ' + x.titular + ')' : ''))
+    : el('span', { class: 'marca', style: 'background:#e7ecf2' }, x.quien + (x.turno === '24H' ? ' (24 h)' : '') + (x.titular ? ' · cubre a ' + x.titular : ''));
+  const linea = (nombre, lista) => el('div', { style: 'margin-top:4px' }, el('span', { class: 'suave', style: 'display:inline-block;min-width:48px' }, nombre),
+    lista.length ? lista.map(puesto) : el('span', { class: 'suave' }, '—'));
+  pintar(bloqueAviso(), el('h2', null, 'Mi servicio'),
+    el('h3', null, 'Cobertura por turno (4 semanas)'),
+    el('p', { class: 'suave', style: 'margin-top:0' }, 'Quién hace cada puesto, de día y de noche. En amarillo, los turnos libres sin tomar; en rojo, si faltan menos de 7 días.'),
+    el('div', { class: 'tarjeta', id: 's-cobertura' }, (d.cobertura || []).length ? d.cobertura.map((c) => el('div', { class: 'fila', style: 'display:block', 'data-fecha': c.fecha },
+      el('b', { style: c.no_habil ? 'color:#b3261e' : '' }, c.dia.charAt(0).toUpperCase() + c.dia.slice(1, 3) + ' ' + fechaLinda(c.fecha).replace(/\/\d{4}$/, '')),
+      linea('Día', c.dia_turno), linea('Noche', c.noche))) : vacio('No hay guardias cargadas en las próximas 4 semanas.')),
+    el('h3', null, 'Próximas ausencias (4 semanas)'),
+    el('div', { class: 'tarjeta', id: 's-ausencias' }, d.ausencias.length ? d.ausencias.map((a) => el('div', { class: 'fila' },
+      el('b', null, a.nombre), el('span', null, (a.desde === a.hasta ? fechaLinda(a.desde) : fechaLinda(a.desde) + ' al ' + fechaLinda(a.hasta)) + (a.turno ? ' · ' + TURNO_CORTO[a.turno] : '') + ' · ' + (a.tipo === 'licencia' ? 'Licencia' : 'Vacaciones')))) : vacio('Nadie se ausenta en las próximas 4 semanas.')),
+    el('h3', null, 'Guardias libres'),
+    el('div', { class: 'tarjeta', id: 's-libres' }, d.libres.length ? d.libres.map((l) => el('div', { class: 'fila' },
+      el('span', null, el('b', null, fechaLinda(l.fecha) + ' · ' + l.turno + (l.turno_id ? ' (' + TURNO_CORTO[l.turno_id] + ')' : '')), el('br'), el('span', { class: 'suave' }, l.titular + ' (' + l.motivo + ')' + (l.paga === 'titular' ? ' · paga el titular' : ''))),
+      l.tomada ? el('span', { class: 'marca', style: 'background:#bfe6c9' }, 'Tomada: ' + l.quien) : el('span', { class: 'marca' }, 'Sin tomar'))) : vacio('No hay guardias libres.')),
+    el('h3', null, 'Cambios recientes (7 días)'),
+    el('div', { class: 'tarjeta', id: 's-cambios' }, d.cambios.length ? d.cambios.map((c) => el('div', { class: 'fila' },
+      el('span', null, el('b', null, c.quien), el('br'), el('span', { class: 'suave' }, c.que + (c.guardia ? ' · ' + c.guardia : ''))),
+      el('span', { class: 'suave' }, fechaLinda(c.cuando.slice(0, 10)).replace(/\/\d{4}$/, '') + ' ' + c.cuando.slice(11)))) : vacio('Sin cambios en la última semana.')),
+    el('h3', null, 'Velocidad (medida en este celular)'),
+    el('div', { class: 'tarjeta', id: 's-velocidad' }, tablaVelocidad()),
+    el('h3', null, 'Herramientas'),
+    el('div', { class: 'tarjeta' }, el('div', null, 'Código del servicio para registrarse: ', el('b', { id: 's-codigo' }, d.codigo || '(registro cerrado)')),
+      el('div', { class: 'suave' }, 'Se cambia en Ajustes.'),
+      el('div', { style: 'margin-top:12px' }, 'Código de jefe: ', el('b', { id: 's-codigo-jefe' }, d.codigo_jefe_activo ? d.codigo_jefe : 'sin usar (ya hay jefe)')),
+      el('div', { class: 'suave' }, 'Sirve una sola vez, para que otra persona quede como jefe. Regeneralo cuando haga falta.'),
+      el('button', { class: 'chico', id: 's-regenerar-jefe', style: 'margin-top:6px', onclick: accion(async () => {
+        await llamar('regenerarCodigoJefe');
+        aviso = { texto: 'Listo: hay un código de jefe nuevo. Pasáselo solo a quien tenga que quedar como jefe.' };
+        verServicio();
+      }) }, 'Regenerar código de jefe')),
+    herramienta('medicos', 'Médicos'), herramienta('excel', 'Excel del mes'), herramienta('tablero', 'Tablero del mes'),
+    herramienta('conflictos', 'Conflictos'), herramienta('ajustes', 'Ajustes y código del servicio'));
+}
+
+function pintarControlCubierta(g) {
+  const quien = el('select', { id: 'cc-quien' }, el('option', { value: '' }, 'Elegí…'), datos.companeros.map((c) => el('option', { value: c.id }, c.nombre)));
+  const paga = selectorPaga(g.tipo === 'REEMPLAZO_HOSPITAL' ? g.tipo : 'COBERTURA_COMPANERO');
+  pintar(resumenGuardia(g), el('div', { class: 'regla' }, 'La cobertura entra en el mes siguiente y tu compañero la tiene que confirmar.'),
+    el('div', { class: 'tarjeta' }, el('label', { htmlFor: 'cc-quien' }, '¿Quién te cubrió?'), quien, el('label', null, '¿Quién paga?'), paga.nodo, el('br'),
+      el('button', { class: 'grande', onclick: accion(async () => {
+        if (!quien.value) throw new Error('Elegí quién te cubrió.');
+        const texto = 'Le pedimos a ' + quien.selectedOptions[0].textContent + ' que confirme.';
+        enFondo('responderControl', [g.id, 'CUBIERTA', { cubridor: quien.value, tipo: paga.valor() }], { cambio: previsto.respondido(g), texto: texto, ir: 'mes',
+          listo: (r) => { aviso = { texto: texto, deshacer: r && r.id }; } });
+      }) }, 'Guardar')),
+    el('button', { class: 'grande sec', onclick: () => pintarConfirmar(g) }, 'Volver'));
+}
+function selectorPaga(inicial, alCambiar) {
+  let valor = inicial;
+  const hosp = el('button', { type: 'button', id: 'paga-hospital' }, 'El hospital (reemplazo)');
+  const comp = el('button', { type: 'button', id: 'paga-companero' }, 'Mi compañero');
+  const pintarSel = () => {
+    hosp.setAttribute('aria-pressed', valor === 'REEMPLAZO_HOSPITAL');
+    comp.setAttribute('aria-pressed', valor === 'COBERTURA_COMPANERO');
+  };
+  const poner = (v) => { valor = v; pintarSel(); if (alCambiar) alCambiar(v); };
+  hosp.addEventListener('click', () => poner('REEMPLAZO_HOSPITAL'));
+  comp.addEventListener('click', () => poner('COBERTURA_COMPANERO'));
+  pintarSel();
+  return {
+    nodo: el('div', { class: 'opciones' }, hosp, comp),
+    valor: () => valor,
+    poner: (v) => { valor = v; pintarSel(); },
+    bloquearCompanero: (si) => { comp.disabled = si; if (si) { valor = 'REEMPLAZO_HOSPITAL'; pintarSel(); } }
+  };
+}
+function pintarMeCubre(g) {
+  const quien = el('select', { id: 'mc-quien' }, el('option', { value: '' }, 'Elegí…'), datos.companeros.map((c) => el('option', { value: c.id }, c.nombre)), el('option', { value: 'nose' }, 'Todavía no sé quién'));
+  const paga = selectorPaga(g.sugerido || 'COBERTURA_COMPANERO');
+  quien.addEventListener('change', () => paga.bloquearCompanero(quien.value === 'nose'));
+  pintar(resumenGuardia(g), el('div', { class: 'tarjeta' },
+    el('label', { htmlFor: 'mc-quien' }, '¿Quién te cubre?'), quien,
+    el('label', null, '¿Quién paga?'), paga.nodo, el('br'),
+    el('button', { class: 'grande', onclick: accion(async () => {
+      if (!quien.value) throw new Error('Elegí quién te cubre.');
+      const texto = quien.value === 'nose' ? 'Queda pendiente hasta que alguien cargue la guardia.' : 'Le pedimos a ' + quien.selectedOptions[0].textContent + ' que confirme.';
+      enFondo('meCubre', [g.id, paga.valor(), quien.value === 'nose' ? '' : quien.value], { cambio: previsto.respondido(g), texto: texto, ir: 'mes',
+        listo: (r) => { aviso = { texto: texto, deshacer: r && r.id }; } });
+    }) }, 'Guardar')),
+    el('button', { class: 'grande sec', onclick: () => irConfirmar(g.id) }, 'Volver'));
+}
+function pintarEditar(g) {
+  vista = 'guardia';
+  pintarNav();
+  const fecha = el('input', { id: 'e-fecha', type: 'date', value: g.fecha });
+  const turno = el('select', { id: 'e-turno' }, datos.turnos.map((t) => el('option', { value: t.id, selected: t.id === g.turno }, t.nombre)));
+  const tipo = el('select', { id: 'e-tipo' }, g.tipos_posibles.map((t) => el('option', { value: t, selected: t === g.tipo }, TIPOS[t])));
+  const otro = g.titular && g.hizo && g.titular !== g.hizo;
+  pintar(el('h2', null, 'Editar guardia'), resumenGuardia(g),
+    otro ? el('div', { class: 'regla' }, 'Si la cambiás, ' + (g.es_titular ? g.hizo : g.titular) + ' tiene que volver a confirmar.') : null,
+    el('div', { class: 'tarjeta' }, el('label', { htmlFor: 'e-fecha' }, 'Fecha'), fecha, el('label', { htmlFor: 'e-turno' }, 'Turno'), turno,
+      el('label', { htmlFor: 'e-tipo' }, '¿Quién paga?'), tipo, el('br'),
+      el('button', { class: 'grande', onclick: accion(async () => {
+        enFondo('editarGuardia', [g.id, { fecha: fecha.value, turno: turno.value, tipo: tipo.value }], { texto: 'Guardia modificada.', ir: 'mes' });
+      }) }, 'Guardar cambios')),
+    el('button', { class: 'grande sec', onclick: () => ir('mes') }, 'Volver'));
+}
+
+// --- Médico: + Cargar guardia ---
+async function verCargar(fechaInicial, comoReclamo) {
+  vista = 'cargar';
+  pintarNav();
+  // Día sin horario libre, ausente o antes de que empiece la app: se dice por qué y no se ofrece cargar.
+  const motivoNo = (f) => antesDeLaApp(f) ? 'Las guardias de ' + nombreMesLargo(f.slice(0, 7)) + ' se manejan a mano: en la app empiezan en ' + nombreMesLargo(datos.primer_mes) + '.'
+    : !turnosLibres(f).length ? porQueNoHayTurno(f) : '';
+  if (motivoNo(fechaInicial)) {
+    return pintar(el('h2', null, 'Cargar guardia del ' + fechaLinda(fechaInicial)), el('div', { class: 'regla', id: 'c-no' }, motivoNo(fechaInicial)),
+      el('button', { class: 'grande sec', onclick: () => ir('mes') }, 'Volver'));
+  }
+  const fecha = el('input', { id: 'c-fecha', type: 'date', value: fechaInicial });
+  const titular = el('select', { id: 'c-titular' });
+  const estadoCarga = el('div', { class: 'tarjeta destacado', id: 'c-cat' });
+  const zona = el('div');
+  const tarjetaZona = el('div', { class: 'tarjeta' }, zona);
+  const avisoCerrado = el('div');
+  const errorCarga = el('div', { class: 'error', role: 'alert', hidden: true });
+  let turnoElegido = turnosLibres(fechaInicial)[0] || '24H';
+  const botonesTurno = datos.turnos.map((t) => {
+    const b = el('button', { type: 'button', 'data-turno': t.id }, { '24H': '24 h', '12H_DIA': '12 h día', '12H_NOCHE': '12 h noche' }[t.id] || t.nombre);
+    b.addEventListener('click', () => { turnoElegido = t.id; marcarTurno(); refrescar(); });
+    return b;
+  });
+  const marcarTurno = () => {
+    const libres = fecha.value ? turnosLibres(fecha.value) : datos.turnos.map((t) => t.id);
+    if (!libres.includes(turnoElegido) && libres.length) turnoElegido = libres[0];
+    botonesTurno.forEach((b) => { b.setAttribute('aria-pressed', b.dataset.turno === turnoElegido); b.disabled = !libres.includes(b.dataset.turno); });
+  };
+  marcarTurno();
+  const paga = selectorPaga('REEMPLAZO_HOSPITAL');
+  let reclamo = !!comoReclamo;
+  let lista = [];
+  const alElegir = () => {
+    const c = lista.find((x) => x.id === titular.value);
+    paga.bloquearCompanero(!titular.value);
+    paga.poner(c ? c.sugerido : 'REEMPLAZO_HOSPITAL');
+  };
+  titular.addEventListener('change', alElegir);
+  // La lista de compañeros sale de la memoria; quién tiene guardia ese día se completa cuando responde el servidor.
+  titular.replaceChildren(el('optgroup', { label: 'Médicos' }, datos.companeros.map((x) => el('option', { value: x.id }, x.nombre))), el('option', { value: '' }, 'Puesto vacante / nadie'));
+  titular.value = '';
+  async function refrescar() {
+    if (!fecha.value) return;
+    const no = motivoNo(fecha.value);
+    errorCarga.textContent = no; errorCarga.hidden = !no;
+    marcarTurno();
+    let r;
+    try { r = await llamar('candidatos', fecha.value, turnoElegido); } catch (e) { estadoCarga.textContent = e.message; return; }
+    lista = r.candidatos;
+    const previo = titular.value;
+    const prevista = lista.filter((x) => x.prevista);
+    const resto = lista.filter((x) => !x.prevista);
+    const op = (x) => el('option', { value: x.id }, x.nombre);
+    titular.replaceChildren(
+      prevista.length ? el('optgroup', { label: 'Con guardia ese día y turno' }, prevista.map(op)) : '',
+      el('optgroup', { label: prevista.length ? 'El resto' : 'Médicos' }, resto.map(op)),
+      el('option', { value: '' }, 'Puesto vacante / nadie'));
+    titular.value = lista.some((x) => x.id === previo) ? previo : (prevista.length ? prevista[0].id : '');
+    alElegir();
+    estadoCarga.textContent = 'Se registra como ' + r.categoria + (r.anticipable ? ' · se confirma por adelantado' : r.futura ? ' · queda prevista y te avisamos ese día' : '');
+    const bloqueado = r.cerrado && !reclamo;
+    tarjetaZona.hidden = bloqueado;
+    avisoCerrado.replaceChildren(...(r.cerrado ? (reclamo
+      ? [el('div', { class: 'regla' }, 'Se carga como "reclamo mes anterior": se cobra con el mes actual.')]
+      : [el('div', { class: 'error' }, r.mensaje_cerrado), el('button', { class: 'grande', onclick: () => { reclamo = true; refrescar(); } }, 'Cargar como reclamo')]) : []));
+  }
+  fecha.addEventListener('change', refrescar);
+  fecha.addEventListener('input', refrescar);
+  zona.append(
+    el('label', null, 'Turno'), el('div', { class: 'opciones' }, botonesTurno),
+    el('label', { htmlFor: 'c-titular' }, '¿A quién cubriste?'), titular,
+    el('label', null, '¿Quién paga?'), paga.nodo, el('br'),
+    errorCarga,
+    el('button', { class: 'grande', id: 'c-guardar', onclick: () => {
+      const no = motivoNo(fecha.value);
+      if (no) { errorCarga.textContent = no; errorCarga.hidden = false; return; }
+      if (!turnosLibres(fecha.value).includes(turnoElegido)) { errorCarga.textContent = porQueNoHayTurno(fecha.value); errorCarga.hidden = false; return; }
+      enFondo('cargarGuardia', [{ fecha: fecha.value, turno: turnoElegido, titular_id: titular.value, tipo: paga.valor(), reclamo: reclamo }], {
+        texto: 'Guardando la guardia del ' + fechaLinda(fecha.value) + '…', ir: 'mes',
+        listo: (g) => {
+          const texto = g.estado === 'CONFIRMADA' ? 'Guardia confirmada.' : g.estado === 'CONFIRMADA_ANTICIPADA' ? 'Confirmada por adelantado.'
+            : g.estado === 'PREVISTA' ? 'Quedó prevista. Te avisamos ese día.' + (g.titular ? ' Le pedimos a ' + g.titular + ' que confirme.' : '')
+              : 'Cargada. Falta que confirme ' + g.titular + '.';
+          aviso = { texto: texto, deshacer: g.deshacer_min ? g.id : null };
+        }
+      });
+    } }, 'Guardar'));
+  pintar(bloqueAviso(), el('h2', null, (esSolo() ? 'Cargar reemplazo del ' : 'Cargar guardia del ') + fechaLinda(fechaInicial)),
+    el('label', { htmlFor: 'c-fecha' }, 'Fecha'), fecha, el('br'), el('br'), estadoCarga, avisoCerrado, tarjetaZona,
+    el('button', { class: 'grande sec', onclick: () => ir('mes') }, 'Volver'));
+  refrescar();
+}
+
+// --- Médico: Vacaciones ---
+async function verVacaciones() {
+  let lista;
+  if (!paquete || !paquete.vacaciones) cargando();
+  try { lista = await delPaquete('vacaciones', 'vacaciones'); } catch (e) { return mostrarError(e); }
+  const desde = el('input', { id: 'v-desde', type: 'date' });
+  const hasta = el('input', { id: 'v-hasta', type: 'date' });
+  const tipo = { value: 'vacaciones' };
+  const tipos = () => botonesOpcion([['vacaciones', 'Vacaciones'], ['licencia', 'Licencia']], tipo.value, (v) => { tipo.value = v; cajaTipo.replaceChildren(tipos()); });
+  const cajaTipo = el('div', { id: 'v-tipo' });
+  cajaTipo.append(tipos());
+  const parte = { value: '' };
+  const partes = () => botonesOpcion([['', '24 h (todo el día)'], ['12H_DIA', 'Día 12 h'], ['12H_NOCHE', 'Noche 12 h']], parte.value, (v) => { parte.value = v; cajaParte.replaceChildren(partes()); });
+  const cajaParte = el('div', { id: 'v-turno' });
+  cajaParte.append(partes());
+  let editando = null;
+  const boton = el('button', { class: 'grande', type: 'submit' }, 'Guardar');
+  const form = el('form', { class: 'tarjeta', onsubmit: (ev) => {
+    ev.preventDefault();
+    if (!desde.value || !hasta.value) { aviso = { texto: 'Elegí las dos fechas.', error: true }; return verVacaciones(); }
+    if (desde.value > hasta.value) { aviso = { texto: 'La fecha "desde" tiene que ser anterior a "hasta".', error: true }; return verVacaciones(); }
+    if (parte.value && desde.value !== hasta.value) { aviso = { texto: 'Para ausentarte un solo turno, elegí un solo día (el mismo en "desde" y "hasta").', error: true }; return verVacaciones(); }
+    const datosV = { desde: desde.value, hasta: hasta.value, tipo: tipo.value, turno: parte.value };
+    const nueva = { id: 'nueva', desde: desde.value, hasta: hasta.value, tipo: tipo.value, turno: parte.value, cerrado: false };
+    enFondo(editando ? 'editarVacaciones' : 'agregarVacaciones', editando ? [editando, datosV] : [datosV], {
+      cambio: (p) => { p.vacaciones = editando ? (p.vacaciones || []).map((v) => (v.id === editando ? Object.assign({}, v, nueva, { id: v.id }) : v)) : [nueva].concat(p.vacaciones || []); },
+      texto: 'Guardado. Tus guardias de esas fechas quedaron en la bolsa de guardias libres (paga el hospital).', ir: 'vacaciones' });
+  } }, el('label', { style: 'margin-top:0' }, 'Tipo'), cajaTipo, el('label', { htmlFor: 'v-desde' }, 'Desde'), desde, el('label', { htmlFor: 'v-hasta' }, 'Hasta'), hasta,
+    el('label', null, 'Turno'), cajaParte,
+    el('div', { class: 'suave', style: 'font-size:13px' }, 'Para un solo turno, elegí el mismo día en "desde" y "hasta". Si son varios días, quedan libres todos tus turnos.'), el('br'), boton);
+  pintar(bloqueAviso(), el('h2', null, 'Me ausento'),
+    el('p', { class: 'suave' }, 'Tus guardias de esas fechas pasan a la bolsa de guardias libres y les llega un aviso a tus compañeros. Ellos no ven quién se ausenta ni por qué.'), form,
+    el('h3', null, 'Mis ausencias'),
+    el('div', { class: 'tarjeta' }, lista.length ? lista.map((v) => el('div', { class: 'fila' },
+      el('span', null, (v.desde === v.hasta ? fechaLinda(v.desde) : fechaLinda(v.desde) + ' a ' + fechaLinda(v.hasta)) + (v.turno ? ' · ' + TURNO_CORTO[v.turno] : '') + ' (' + (v.tipo === 'licencia' ? 'licencia' : 'vacaciones') + ')'),
+      v.cerrado ? el('span', { class: 'suave' }, 'Mes cerrado') : el('span', null,
+        el('button', { class: 'chico', onclick: () => { editando = v.id; desde.value = v.desde; hasta.value = v.hasta; tipo.value = v.tipo; cajaTipo.replaceChildren(tipos()); parte.value = v.turno || ''; cajaParte.replaceChildren(partes()); boton.textContent = 'Guardar cambios'; window.scrollTo(0, 0); } }, 'Cambiar'),
+        el('button', { class: 'chico', onclick: () => enFondo('cancelarVacaciones', [v.id], { cambio: (p) => { p.vacaciones = (p.vacaciones || []).filter((x) => x.id !== v.id); },
+          texto: 'Ausencia cancelada. Tus guardias volvieron a ser tuyas.', ir: 'vacaciones' }) }, 'Cancelar')))) : el('span', { class: 'suave' }, 'No cargaste ausencias.')));
+}
+
+// --- Médico: Deudas ---
+async function verDeudas() {
+  let d;
+  if (!paquete || !paquete.deudas) cargando();
+  try { d = await delPaquete('deudas', 'deudas'); } catch (e) { return mostrarError(e); }
+  const pend = (x) => x.estado === 'pendiente';
+  pintar(bloqueAviso(), el('h2', null, 'Deudas entre compañeros'),
+    el('h3', null, 'Lo que debo'),
+    el('div', { class: 'tarjeta' }, d.debo.filter(pend).length ? d.debo.filter(pend).map((x) => el('div', { class: 'fila' }, el('span', null, 'A ' + x.acreedor + ': guardia del ' + fechaLinda(x.fecha) + ' (' + x.turno + '). Pagar el ' + fechaLinda(x.pago) + '.'))) : el('span', { class: 'suave' }, 'No debés nada.')),
+    el('h3', null, 'Lo que me deben'),
+    el('div', { class: 'tarjeta' }, d.me_deben.filter(pend).length ? d.me_deben.filter(pend).map((x) => el('div', null,
+      el('p', { style: 'margin:0 0 8px' }, x.deudor + ': guardia del ' + fechaLinda(x.fecha) + ' (' + x.turno + '). Cobra el ' + fechaLinda(x.pago) + '.'),
+      el('button', { class: 'grande', onclick: () => enFondo('recibiPago', [x.id], { cambio: previsto.pago(x.id), texto: 'Pago anotado.', ir: 'deudas' }) }, 'Recibí el pago'))) : el('span', { class: 'suave' }, 'No te deben nada.')),
+    d.me_deben.filter((x) => x.puede_deshacer).map((x) => el('div', { class: 'ok' }, 'Pago de ' + x.deudor + ' anotado. ',
+      el('button', { class: 'chico', onclick: () => enFondo('deshacerPago', [x.id], { texto: 'Deshecho.', ir: 'deudas' }) }, 'Deshacer'))));
+}
+
+// --- Médico: Guardia fija ---
+const selDia = (dias, v) => el('select', null, dias.map((d) => el('option', { value: d, selected: d === v }, d.charAt(0).toUpperCase() + d.slice(1))));
+function editorFija(filas, dias, turnos, soloReemplazo) {
+  if (soloReemplazo) filas.forEach((f) => { f.tipo = 'REEMPLAZO_HOSPITAL'; });
+  const contenedor = el('div');
+  const pintarFilas = () => {
+    contenedor.replaceChildren(...filas.map((f, i) => {
+      const dia = selDia(dias, f.dia_semana);
+      dia.addEventListener('change', () => { f.dia_semana = dia.value; });
+      const turno = el('select', null, turnos.map((t) => el('option', { value: t.id, selected: t.id === f.turno }, t.nombre)));
+      turno.addEventListener('change', () => { f.turno = turno.value; });
+      const tipo = el('select', null, el('option', { value: 'CONTRATO', selected: f.tipo !== 'REEMPLAZO_HOSPITAL' }, 'Contrato'), el('option', { value: 'REEMPLAZO_HOSPITAL', selected: f.tipo === 'REEMPLAZO_HOSPITAL' }, 'Reemplazo fijo (paga el hospital)'));
+      tipo.addEventListener('change', () => { f.tipo = tipo.value; });
+      return el('div', { style: 'border-top:1px solid #edf0f4;padding:8px 0' }, dia, el('br'), el('br'), turno, el('br'), el('br'), soloReemplazo ? null : [tipo, el('br'), el('br')],
+        el('button', { class: 'chico', onclick: () => { filas.splice(i, 1); pintarFilas(); } }, 'Quitar'));
+    }));
+  };
+  pintarFilas();
+  return el('div', null, contenedor,
+    soloReemplazo ? null : el('button', { class: 'chico', onclick: () => { filas.push({ dia_semana: 'lunes', turno: '24H', tipo: 'CONTRATO' }); pintarFilas(); } }, '+ Agregar guardia de contrato'),
+    el('button', { class: 'chico', id: 'p-agregar-fijo', onclick: () => { filas.push({ dia_semana: 'lunes', turno: '24H', tipo: 'REEMPLAZO_HOSPITAL' }); pintarFilas(); } }, '+ Agregar reemplazo fijo'));
+}
+async function verContrato() {
+  cargando();
+  let c;
+  try { c = await delPaquete('contrato', 'contrato'); } catch (e) { return mostrarError(e); }
+  const filas = c.filas.map((f) => Object.assign({}, f));
+  const solo = c.vinculo === 'SOLO_REEMPLAZO';
+  datos.yo.vinculo = c.vinculo;
+  datos.yo.push = c.push;
+  datos.yo.push_listo = c.push_listo;
+  let pedido = null;
+  const zonaVinculo = el('div');
+  const pintarVinculo = () => zonaVinculo.replaceChildren(
+    botonesOpcion([['CONTRATO', 'Tengo contrato'], ['SOLO_REEMPLAZO', 'Solo reemplazos']], pedido || c.vinculo, (v) => { pedido = v === c.vinculo ? null : v; pintarVinculo(); }),
+    pedido ? el('div', { style: 'margin-top:10px' },
+      el('div', { class: 'regla' }, pedido === 'SOLO_REEMPLAZO' ? 'Tus guardias de contrato que vienen se anulan. Tus reemplazos fijos se mantienen.' : 'Después cargá tu guardia de contrato acá abajo.'),
+      el('button', { class: 'grande', id: 'p-vinculo', onclick: accion(async () => { await llamar('cambiarMiVinculo', pedido); aviso = { texto: 'Listo, cambiaste cómo trabajás en el servicio.' }; verContrato(); }) }, 'Confirmar el cambio')) : '');
+  pintarVinculo();
+  const email = el('input', { id: 'p-email', type: 'email', value: c.email, placeholder: 'tu@mail.com' });
+  pintar(bloqueAviso(), el('h2', null, 'Mi perfil'),
+    el('div', { class: 'tarjeta' }, el('h3', { style: 'margin-top:0' }, '¿Cómo trabajás en el servicio?'), zonaVinculo),
+    el('div', { class: 'tarjeta' },
+      el('h3', { style: 'margin-top:0' }, solo ? 'Reemplazos fijos semanales' : 'Mi guardia fija'),
+      el('p', { class: 'suave', style: 'margin-top:0' }, solo ? 'Los reemplazos que hacés todas las semanas. Se piden y se confirman cada día como cualquier guardia. Si son variables, dejalo vacío.'
+        : 'Contrato: 24 h por semana (24 h un día, o 12 h + 12 h). Además podés cargar tus reemplazos fijos semanales (ej.: contrato jueves + reemplazo fijo lunes): se generan solos en tu calendario y se fichan como cualquier guardia.'),
+      editorFija(filas, c.dias, c.turnos, solo), el('br'), el('br'),
+      el('button', { class: 'grande', onclick: accion(async () => { await llamar('guardarMiFija', filas); aviso = { texto: solo ? 'Reemplazos fijos guardados.' : 'Guardia fija guardada.' }; verContrato(); }) }, 'Guardar')),
+    el('div', { class: 'tarjeta' }, el('h3', { style: 'margin-top:0' }, 'Avisos'),
+      bloqueAvisos(() => verContrato(), true),
+      el('label', { htmlFor: 'p-email' }, 'Mail (respaldo)'), email, el('br'), el('br'),
+      el('button', { class: 'grande sec', onclick: accion(async () => { await llamar('guardarMiEmail', email.value); datos.yo.email = email.value.trim(); datos.recordar_avisos = !datos.yo.push && !datos.yo.email; aviso = { texto: 'Mail guardado.' }; verContrato(); }) }, 'Guardar mail')),
+    bloquePin(),
+    el('p', { class: 'suave', id: 'p-version', style: 'text-align:center;margin-top:18px' }, 'Versión de la app: ' + VERSION_APP));
+}
+function bloquePin() {
+  const a = el('input', { type: 'password', inputMode: 'numeric', maxLength: 4, placeholder: 'PIN actual', 'aria-label': 'PIN actual' });
+  const n = el('input', { type: 'password', inputMode: 'numeric', maxLength: 4, placeholder: 'PIN nuevo', 'aria-label': 'PIN nuevo' });
+  return el('div', { class: 'tarjeta' }, el('h3', { style: 'margin-top:0' }, 'Cambiar mi PIN'), a, el('br'), el('br'), n, el('br'), el('br'),
+    el('button', { class: 'grande sec', onclick: accion(async () => {
+      const r = await llamar('cambiarMiPin', a.value, n.value);
+      token = r.token; escribir(token); aviso = { texto: 'PIN cambiado.' }; verContrato();
+    }) }, 'Cambiar PIN'));
+}
+
+// --- Jefe: Tablero ---
+async function verTablero() {
+  cargando();
+  let d;
+  try { d = await llamar('tablero', mesActual); } catch (e) { return mostrarError(e); }
+  const tabla = el('table', { class: 'grilla' },
+    el('thead', null, el('tr', null, el('th', null, 'Médico'), d.dias.map((x) => el('th', { class: x.no_habil ? 'nh' : '' }, Number(x.fecha.slice(8)))))),
+    el('tbody', null, d.medicos.map((m) => el('tr', null, el('td', null, m.nombre), d.dias.map((x) => {
+      const c = m.celdas[x.fecha];
+      return c ? el('td', { class: 'c-' + c.color, style: 'cursor:pointer', onclick: () => verEditarJefe(c.id) }, c.texto) : el('td');
+    })))));
+  pintar(bloqueAviso(), navMes(d.titulo, verTablero), el('div', { class: 'suave', style: 'margin-bottom:8px' }, 'Estado del mes: ' + d.estado + '. Tocá una guardia para editarla.'),
+    el('div', { class: 'scroll' }, tabla),
+    el('div', { class: 'leyenda' }, [['conflicto', 'Conflicto'], ['espera', 'Pendiente'], ['prevista', 'Prevista'], ['confirmada', 'Contrato'], ['reemplazo', 'Reemplazo'], ['cubierta', 'Cobertura']].map(([c, t]) => el('span', { class: 'c-' + c }, t))));
+}
+
+// --- Jefe: editar cualquier guardia ---
+async function verEditarJefe(id) {
+  cargando();
+  let g;
+  try { g = await llamar('guardiaJefe', id); } catch (e) { return mostrarError(e); }
+  const fecha = el('input', { type: 'date', value: g.fecha, 'aria-label': 'Fecha' });
+  const turno = el('select', { 'aria-label': 'Turno' }, g.turnos.map((t) => el('option', { value: t.id, selected: t.id === g.turno }, t.nombre)));
+  const tipo = el('select', { 'aria-label': 'Tipo' }, Object.entries(TIPOS).map(([k, t]) => el('option', { value: k, selected: k === g.tipo }, t)));
+  const hizo = el('select', { 'aria-label': 'Quién la hizo' }, el('option', { value: '' }, 'Sin asignar'), g.medicos.map((m) => el('option', { value: m.id, selected: m.id === g.hizo_id }, m.nombre)));
+  const volver = vista;
+  const hacer = (ac, val) => accion(async () => {
+    const r = await llamar('corregirGuardia', g.id, ac, val);
+    aviso = { texto: r.corregidos.length ? 'Corregido. Se regeneró el Excel y salió el mail "CORREGIDO".' : 'Corregido.' };
+    ir(volver);
+  });
+  pintar(el('h2', null, 'Editar guardia'),
+    el('div', { class: 'suave' }, (ESTADOS[g.estado] || g.estado) + (g.titular ? ' · titular ' + g.titular : '')),
+    g.entregado ? el('div', { class: 'regla' }, 'El Excel de este mes ya salió: si la cambiás, se regenera y llega de nuevo como "CORREGIDO".') : null,
+    el('div', { class: 'tarjeta' }, el('label', null, 'Fecha'), fecha, el('label', null, 'Turno'), turno, el('label', null, 'Tipo'), tipo, el('label', null, 'Quién la hizo'), hizo, el('br'),
+      el('button', { class: 'grande', onclick: accion(async () => {
+        const r = await llamar('corregirGuardia', g.id, 'editar', { fecha: fecha.value, turno: turno.value, tipo: tipo.value, hizo: hizo.value });
+        aviso = { texto: r.corregidos.length ? 'Corregido. Se regeneró el Excel y salió el mail "CORREGIDO".' : 'Corregido.' };
+        ir(volver);
+      }) }, 'Guardar cambios')),
+    el('button', { class: 'grande sec', onclick: hacer('confirmar') }, 'Confirmar'),
+    el('button', { class: 'grande sec', onclick: hacer('desmarcar') }, 'Desmarcar'),
+    el('button', { class: 'grande peligro', onclick: hacer('anular') }, 'Anular'),
+    el('button', { class: 'grande sec', onclick: () => ir(volver) }, 'Volver'));
+}
+
+// --- Jefe: Conflictos ---
+async function verConflictos() {
+  cargando();
+  let d;
+  try { d = await llamar('conflictos', mesActual); } catch (e) { return mostrarError(e); }
+  const tarjetas = d.conflictos.map((c) => el('div', { class: 'tarjeta' }, el('b', null, c.texto),
+    el('div', { style: 'margin-top:8px' }, c.guardias.map((g) => el('button', { class: 'chico', onclick: () => verEditarJefe(g.id) }, 'Editar ' + fechaLinda(g.fecha))))));
+  pintar(bloqueAviso(), navMes(d.titulo, verConflictos),
+    el('div', { class: 'suave', style: 'margin-bottom:8px' }, 'Solo para mirar: los médicos los resuelven entre ellos.'),
+    d.conflictos.length ? tarjetas : el('div', { class: 'ok' }, 'No hay conflictos este mes.'));
+}
+
+// --- Jefe: Excel ---
+function descargar(r) {
+  const bin = atob(r.base64);
+  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  const url = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+  const a = el('a', { href: url, download: r.nombre });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+async function verExcel() {
+  cargando();
+  let d;
+  try { d = await llamar('vistaExcel', mesActual); } catch (e) { return mostrarError(e); }
+  const celda = (t, cl, extra) => el('td', Object.assign({ class: cl }, extra), t);
+  const filas = d.filas.map((f) => el('tr', null, el('td', null, fechaLinda(f.fecha)), el('td', null, f.nombre), el('td'),
+    ['D', 'E', 'F', 'G'].map((c) => el('td', null, c === f.columna ? 'X' : '')),
+    el('td', { style: 'border:none' }, el('button', { class: 'chico', style: 'margin:0', onclick: () => verEditarJefe(f.guardia_id) }, 'Editar'))));
+  pintar(bloqueAviso(), navMes(d.titulo_mes, verExcel),
+    el('div', { class: 'tarjeta' }, el('div', { class: 'destacado' }, d.filas.length + (d.filas.length === 1 ? ' reemplazo' : ' reemplazos')),
+      el('div', { class: 'suave' }, 'Estado: ' + d.estado + ' · Archivo: ' + d.archivo),
+      el('div', { class: 'suave' }, 'Sale solo el ' + fechaLinda(d.corte) + ' a las 08:00. No hace falta aprobar nada.'),
+      el('div', { class: 'suave' }, 'Se cobran el ' + d.cobro),
+      d.archivo_url ? el('a', { href: d.archivo_url, target: '_blank', rel: 'noopener' }, 'Abrir el Excel en Drive') : null),
+    el('div', { class: 'regla' }, el('b', null, 'Para mirar: '), d.para_mirar.length ? el('ul', { style: 'margin:6px 0;padding-left:18px' }, d.para_mirar.map((l) => el('li', null, l))) : 'Sin observaciones.'),
+    el('div', { class: 'scroll' }, el('table', { class: 'rrhh' },
+      el('tr', null, celda('', 't1'), celda('', 't1'), celda(d.titulo, 't1', { colSpan: 5 })),
+      el('tr', null, celda('', 't2'), celda('', 't2'), celda('', 't2'), celda('HABILES', 't2'), celda('', 't2'), celda('NO HABILES', 't2'), celda('', 't2')),
+      el('tr', null, ['FECHA', 'NOMBRE Y APELLIDO', '', '12 HS', '24 HS', '12 HS', '24 HS'].map((t) => celda(t, 't2'))),
+      filas)),
+    el('br'),
+    el('button', { class: 'grande sec', onclick: accion(async () => { descargar(await llamar('descargarExcel', d.mes)); verExcel(); }) }, 'Descargar este mes'),
+    el('button', { class: 'grande sec', onclick: accion(async () => { descargar(await llamar('descargarAcumulado')); verExcel(); }) }, 'Descargar acumulado (una pestaña por mes)'));
+}
+
+// --- Jefe: Médicos ---
+async function verMedicos() {
+  cargando();
+  let d;
+  try { d = await llamar('medicos'); } catch (e) { return mostrarError(e); }
+  const nombre = el('input', { placeholder: 'NOMBRE APELLIDO (como va a RRHH)', 'aria-label': 'Nombre y apellido', id: 'm-nombre' });
+  const email = el('input', { type: 'email', placeholder: 'Mail', 'aria-label': 'Mail', id: 'm-email' });
+  const pin = el('input', { inputMode: 'numeric', maxLength: 4, placeholder: 'PIN de 4 números', 'aria-label': 'PIN', id: 'm-pin' });
+  const vinculo = selVinculo('CONTRATO', 'm-vinculo');
+  pintar(bloqueAviso(), el('h2', null, 'Médicos'),
+    el('div', { class: 'tarjeta' }, el('h3', { style: 'margin-top:0' }, 'Agregar médico'), nombre, el('br'), el('br'), email, el('br'), el('br'), pin, el('br'), el('br'), vinculo, el('br'), el('br'),
+      el('p', { class: 'suave', style: 'margin-top:0' }, 'Al entrar por primera vez, el médico elige su PIN y carga su guardia en el registro.'),
+      el('button', { class: 'grande', onclick: accion(async () => { await llamar('guardarMedico', { nombre: nombre.value, email: email.value, pin: pin.value, vinculo: vinculo.value }); aviso = { texto: 'Médico agregado.' }; verMedicos(); }) }, 'Agregar')),
+    d.medicos.map((m) => tarjetaMedico(m, d)));
+}
+function selVinculo(valor, id) {
+  return el('select', { id: id, 'aria-label': 'Vínculo' }, el('option', { value: 'CONTRATO', selected: valor !== 'SOLO_REEMPLAZO' }, 'Con guardia de contrato'),
+    el('option', { value: 'SOLO_REEMPLAZO', selected: valor === 'SOLO_REEMPLAZO' }, 'Solo reemplazos'));
+}
+function tarjetaMedico(m, d) {
+  const vinculo = selVinculo(m.vinculo);
+  const email = el('input', { type: 'email', value: m.email, placeholder: 'Mail', 'aria-label': 'Mail de ' + m.nombre });
+  const nombre = el('input', { value: m.nombre, 'aria-label': 'Nombre de ' + m.nombre });
+  const pin = el('input', { inputMode: 'numeric', maxLength: 4, placeholder: 'PIN nuevo (dejar vacío para no cambiar)', 'aria-label': 'PIN nuevo de ' + m.nombre });
+  const activo = el('input', { type: 'checkbox', checked: m.activo });
+  const admin = el('input', { type: 'checkbox', checked: m.admin });
+  const filas = m.fijas.map((f) => Object.assign({}, f));
+  return el('details', { class: 'tarjeta' },
+    el('summary', null, el('b', null, m.nombre), m.baja ? ' (baja)' : m.activo ? '' : ' (inactivo)', m.admin ? ' · administrador' : '', m.vinculo === 'SOLO_REEMPLAZO' ? ' · solo reemplazos' : '',
+      el('span', { class: 'suave', 'data-avisos': m.avisos }, ' · Avisos activos: ' + m.avisos),
+      el('span', { class: 'suave', 'data-registro': m.registro_completo ? 'si' : 'no' }, ' · Registro completo: ' + (m.registro_completo ? 'Sí' : 'No'))),
+    el('label', null, 'Nombre (como va a RRHH)'), nombre, el('label', null, 'Mail'), email, el('label', null, 'PIN'), pin,
+    m.pin_pendiente ? el('div', { class: 'suave' }, 'Todavía no entró por primera vez.') : null,
+    el('label', null, 'Vínculo'), vinculo,
+    el('label', null, activo, ' Activo'), el('label', null, admin, ' Administrador'), el('br'),
+    el('button', { class: 'grande', onclick: accion(async () => { await llamar('guardarMedico', { id: m.id, nombre: nombre.value, email: email.value, pin: pin.value, activo: activo.checked, admin: admin.checked, vinculo: vinculo.value }); aviso = { texto: 'Guardado.' }; verMedicos(); }) }, 'Guardar datos'),
+    el('h3', null, m.vinculo === 'SOLO_REEMPLAZO' ? 'Reemplazos fijos semanales' : 'Guardia fija'), editorFija(filas, d.dias, d.turnos, m.vinculo === 'SOLO_REEMPLAZO'),
+    el('br'), el('br'),
+    el('button', { class: 'grande sec', onclick: accion(async () => { await llamar('guardarFijaDe', m.id, filas); aviso = { texto: 'Guardia fija guardada.' }; verMedicos(); }) }, 'Guardar guardia fija'));
+}
+
+// --- Jefe: Feriados y configuración ---
+async function verAjustes() {
+  cargando();
+  let d;
+  try { d = await llamar('ajustes'); } catch (e) { return mostrarError(e); }
+  const fecha = el('input', { type: 'date', 'aria-label': 'Fecha del feriado' });
+  const nombre = el('input', { placeholder: 'Nombre del feriado', 'aria-label': 'Nombre del feriado' });
+  const tipo = el('select', { 'aria-label': 'Tipo de feriado' }, ['inamovible', 'trasladable', 'no laborable'].map((t) => el('option', { value: t }, t)));
+  const guardar = (c, input) => accion(async () => { await llamar('guardarConfig', c.clave, input.value); aviso = { texto: 'Guardado.' }; verAjustes(); });
+  pintar(bloqueAviso(), el('h2', null, 'Configuración'),
+    el('div', { class: 'tarjeta' }, d.config.map((c) => {
+      const input = el('input', { value: c.valor, 'aria-label': c.clave });
+      return el('div', { style: 'margin-bottom:14px' }, el('label', null, c.clave), el('div', { class: 'suave' }, c.ayuda), input, el('button', { class: 'chico', style: 'margin-top:6px', onclick: guardar(c, input) }, 'Guardar'));
+    })),
+    el('h2', null, 'Feriados'),
+    el('div', { class: 'tarjeta' }, fecha, el('br'), el('br'), nombre, el('br'), el('br'), tipo, el('br'), el('br'),
+      el('button', { class: 'grande', onclick: accion(async () => { await llamar('guardarFeriado', { fecha: fecha.value, nombre: nombre.value, tipo: tipo.value }); aviso = { texto: 'Feriado guardado.' }; verAjustes(); }) }, 'Agregar feriado')),
+    el('div', { class: 'tarjeta' }, d.feriados.map((f) => el('div', { class: 'fila' }, el('span', null, fechaLinda(f.fecha) + ' · ' + f.nombre),
+      el('button', { class: 'chico', onclick: accion(async () => { await llamar('borrarFeriado', f.fecha); aviso = { texto: 'Feriado borrado.' }; verAjustes(); }) }, 'Borrar')))));
+}
+
+arrancar();
+</script>
+</body>
+</html>
